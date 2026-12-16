@@ -23,6 +23,7 @@ display_url: https://shotbyjavad.ir
 publish_mode: simple                     # Save = publish (no drafts/pull requests)
 media_folder: uploads                    # original photos go to uploads/ in the repo
 public_folder: uploads
+media_library: {name: studio}             # our own media window: admin/media.js
 
 
 collections:
@@ -52,13 +53,13 @@ collections:
       - {label: "Featured photos", field: featured, pattern: true}
     fields:
       # The order matters: admin/index.html puts a folding section heading above description, featured, show_location and camera_info.
-      - {label: "Image", name: image, widget: image, choose_url: false, hint: "Pick the original file. The site makes the small versions itself."}
+      - {label: "Image", name: image, widget: image, choose_url: false, hint: "Drop the original file anywhere on this page, or pick one. The site makes the small versions itself."}
       - {label: "Title", name: title, widget: string}
       - {label: "Category", name: category, widget: relation, collection: categories, search_fields: [title], value_field: "{{slug}}", display_fields: [title]}
       - {label: "Also show in", name: also_in, widget: relation, collection: categories, search_fields: [title], value_field: "{{slug}}", display_fields: [title], multiple: true, required: false}
       # --- Details
       - {label: "Description", name: description, widget: text, required: false, hint: "Blank line = new paragraph. For a link: the text in square brackets, then the address in round brackets."}
-      - {label: "Location", name: location, widget: string, required: false, hint: "For example: Isfahan, Iran"}
+      - {label: "Location", name: location, widget: place, required: false, hint: "Pick one, or type a new one to add it to the list. For example: Isfahan, Iran"}
       - {label: "Date", name: date, widget: datetime, format: "YYYY-MM-DD HH:mm:ss", date_format: "YYYY-MM-DD", time_format: "HH:mm", required: false, hint: "Empty = the date stored in the photo."}
       - {label: "Tags", name: tags, widget: list, required: false, hint: "Separate them with commas: mosque, night, travel"}
       # --- Publishing

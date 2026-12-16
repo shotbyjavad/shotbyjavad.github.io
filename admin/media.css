@@ -1,0 +1,102 @@
+/* Media window and the Location list (see media.js). The window is outside Decap's own page, so it has real dark colours. */
+#ml {
+  width: min(1180px, calc(100vw - 32px)); height: min(900px, calc(100dvh - 32px)); max-width: none; max-height: none; padding: 0 28px 28px; box-sizing: border-box;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--bg); color: var(--text); overflow-y: auto;
+  font: 14px/1.5 "Inter", "Vazirmatn", system-ui, sans-serif;
+}
+html.dk #ml, html.dk #ml-drop { --bg: #161616; --card: #1e1e1e; --soft: #222; --line: #333; --text: #ededed; --muted: #a0a0a0; --accent: #ededed; --accent-soft: #2a2a2a; --danger: #ff8a7a; color-scheme: dark; }
+#ml::backdrop { background: rgba(0, 0, 0, .5); }
+#ml * { box-sizing: border-box; }
+#ml header { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 10px; padding: 18px 0 12px; background: var(--bg); }
+#ml h2, #ml h3 { font-family: inherit; color: inherit; }
+#ml h2 { margin: 0 auto 0 0; font-size: 28px; font-weight: 300; letter-spacing: -.03em; }
+#ml h3 { margin: 0 0 12px; font-size: 16px; font-weight: 500; }
+#ml button { padding: 8px 14px; border: 0; border-radius: 999px; background: var(--accent-soft); color: var(--text); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+#ml button:disabled { opacity: .5; cursor: default; }
+#ml button[hidden], #ml .ml-bar[hidden] { display: none; }
+#ml .ml-main { background: var(--accent); color: var(--bg); padding-inline: 20px; }
+#ml .ml-x { width: 36px; height: 36px; padding: 0; }
+#ml .ml-del { background: none; color: var(--danger); }
+#ml :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#ml .ml-note { position: sticky; top: 66px; z-index: 2; margin: 0; background: var(--bg); color: var(--muted); }
+#ml .ml-note:not(:empty) { padding: 2px 0 12px; font-weight: 500; }
+#ml .ml-note.bad, #ml .ml-q.error .ml-sub { color: var(--danger); }
+#ml .ml-sub { display: block; margin: 0; color: var(--muted); font-size: 12.5px; font-weight: 400; }
+#ml input, #ml select { height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--text); font: inherit; min-width: 0; }
+#ml input:disabled { color: var(--muted); background: var(--soft); }
+
+#ml .ml-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 18px; }
+#ml .ml-tools input { flex: 0 1 280px; border-radius: 999px; }
+#ml .ml-count { margin-inline-start: auto; color: var(--muted); font-size: 13px; }
+#ml .ml-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 20px 16px; }
+#ml .ml-cell { position: relative; min-width: 0; }
+#ml .ml-card { display: block; width: 100%; padding: 0; border-radius: 4px; background: none; text-align: start; font-weight: 400; }
+#ml .ml-pic { display: flex; align-items: center; justify-content: center; height: 140px; border-radius: 4px; background: var(--accent-soft) center / cover; color: var(--muted); font-size: 12px; transition: opacity .15s; }
+#ml .ml-card:hover .ml-pic { opacity: .85; }
+#ml .on .ml-pic { outline: 3px solid var(--accent); outline-offset: 2px; }
+#ml .ml-name, #ml .ml-card .ml-sub { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#ml .ml-name { margin-top: 8px; font-size: 13.5px; font-weight: 500; }
+#ml .ml-info { position: absolute; top: 6px; inset-inline-end: 6px; padding: 4px 10px; background: rgba(0, 0, 0, .62); color: #fff; font-size: 12px; }
+#ml .ml-empty { grid-column: 1 / -1; padding: 60px 0; text-align: center; color: var(--muted); }
+
+#ml .ml-queue:not(:empty) { margin-bottom: 20px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+#ml .ml-qh { display: flex; align-items: center; justify-content: space-between; min-height: 40px; font-weight: 600; }
+#ml .ml-q { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+#ml .ml-q b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; font-weight: 500; }
+#ml .ml-qp { width: 48px; height: 40px; border-radius: 4px; background: var(--accent-soft) center / cover; }
+#ml .ml-bar { height: 3px; margin-top: 6px; border-radius: 3px; background: var(--accent-soft); overflow: hidden; }
+#ml .ml-bar i { display: block; width: 0; height: 100%; background: var(--accent); transition: width .2s; }
+#ml .done .ml-bar, #ml .same .ml-bar, #ml .error .ml-bar { display: none; }
+
+#ml .ml-back { margin: 0 0 14px; }
+#ml .ml-one { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+#ml .ml-left { position: sticky; top: 76px; }
+#ml .ml-big { display: flex; align-items: center; justify-content: center; min-height: 240px; margin-bottom: 8px; border-radius: 4px; background: var(--accent-soft); color: var(--muted); overflow: hidden; }
+#ml .ml-big img { display: block; max-width: 100%; max-height: 56vh; }
+#ml .ml-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+#ml section { padding: 0 0 22px; margin: 0 0 20px; border-bottom: 1px solid var(--line); }
+#ml .ml-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+#ml .ml-fields + .ml-sub { margin-top: 14px; }
+#ml .ml-f { display: block; }
+#ml .ml-f.wide { grid-column: 1 / -1; }
+#ml .ml-f span { display: block; margin-bottom: 5px; font-size: 13px; font-weight: 600; }
+#ml .ml-f input { width: 100%; unicode-bidi: plaintext; text-align: start; }
+#ml .ml-f small { display: block; margin-top: 5px; color: var(--muted); font-size: 12.5px; }
+#ml .ml-save { position: sticky; bottom: -28px; padding: 12px 0 16px; background: var(--bg); }
+#ml .ml-save .ml-bar { margin: 0 0 10px; }
+
+#ml-drop {
+  position: fixed; inset: 12px; z-index: 10000; display: flex; align-items: center; justify-content: center; pointer-events: none;
+  border: 2px dashed var(--text); border-radius: 14px; background: color-mix(in srgb, var(--bg) 88%, transparent); color: var(--text); font: 500 22px "Inter", system-ui, sans-serif;
+}
+
+/* ================= Location list in the photo form ================= */
+.place { position: relative; }
+.place > input { width: 100%; box-sizing: border-box; }
+.place-list { position: absolute; z-index: 20; top: calc(100% + 4px); inset-inline: 0; max-height: 300px; margin: 0; padding: 6px; overflow-y: auto; list-style: none; border: 1px solid var(--line); border-radius: 10px; background: var(--card); box-shadow: 0 8px 24px rgba(0, 0, 0, .08); }
+.place-list li { display: flex; align-items: center; border-radius: 6px; }
+.place-list li:hover, .place-list li.at { background: var(--accent-soft); }
+.place-list li.now .place-pick { font-weight: 600; }
+.place-list button { border: 0; background: none; color: var(--text); font-size: 14px; cursor: pointer; }
+.place-pick { flex: 1 1 auto; min-width: 0; padding: 9px 10px; text-align: start; }
+.place-pick small { margin-inline-start: 10px; color: var(--muted); font-size: 12.5px; font-weight: 400; }
+.place-list .place-del { flex: none; width: 36px; height: 36px; color: var(--muted); }
+.place-list .place-del:hover { color: var(--danger); }
+.place-msg { margin: 0; padding: 9px 10px; color: var(--muted); font-size: 12.5px; }
+
+@media (max-width: 800px) {
+  #ml { width: 100vw; height: 100dvh; margin: 0; padding: 0 16px 24px; border: 0; border-radius: 0; }
+  #ml h2, #ml h3 { font-family: inherit; color: inherit; }
+#ml h2 { font-size: 24px; }
+  #ml input, #ml select { font-size: 16px; }
+  #ml .ml-tools input { flex: 1 1 100%; }
+  #ml .ml-tools select { flex: 1 1 0; }
+  #ml .ml-count { margin: 0; }
+  #ml .ml-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+  #ml .ml-pic { height: 112px; }
+  #ml .ml-one { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  #ml .ml-left { position: static; }
+  #ml .ml-big { min-height: 180px; }
+}
+/* the page behind does not scroll while the window is open */
+html:has(#ml[open]) { overflow: hidden; }

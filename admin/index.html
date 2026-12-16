@@ -269,12 +269,15 @@
   html.dk div[class*="StyledImage"] { filter: invert(1) hue-rotate(180deg); }
   html.dk #theme-toggle { background: #1e1e1e; color: #ededed; border-color: #333; }
 </style>
+<link rel="stylesheet" href="media.css">
 </head>
 <body>
 <!-- integrity: the browser refuses the file if it is not exactly this one (this page holds a GitHub login).
      When changing the version, update the hash too: https://www.srihash.org -->
 <script src="https://unpkg.com/decap-cms@3.16.3/dist/decap-cms.js" crossorigin="anonymous"
   integrity="sha384-A/Gdn928CNLufmnGWGs9RM4Q9o8bSNLeJERqBFrBjwzL7FRpoLT3MPF8Tl0+Wd2p"></script>
+<script src="exif.js"></script>
+<script src="media.js"></script>
 <script>
   // Simple live preview for a photo (image + title + text)
   var PhotoPreview = createClass({
@@ -315,7 +318,7 @@
     if (it && /^Publish/.test(it.textContent)) published = true;
   }, true);
   window.confirm = function (msg) {
-    if (published && !window.event && /\/new$/.test(location.hash) && /leave this page/.test(msg)) { published = false; return true; }
+    if (published && !window.event && /\/new(\?|$)/.test(location.hash) && /leave this page/.test(msg)) { published = false; return true; }
     return askUser.call(window, msg);
   };
 
