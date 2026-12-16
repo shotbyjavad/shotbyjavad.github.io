@@ -84,6 +84,62 @@ html.dk #ml, html.dk #ml-drop { --bg: #161616; --card: #1e1e1e; --soft: #222; --
 #ml .ml-save { position: sticky; bottom: -28px; padding: 12px 0 16px; background: var(--bg); }
 #ml .ml-save .ml-bar { margin: 0 0 10px; }
 
+#ml .ml-tips { border: 0; margin: 0 0 8px; }
+#ml .ml-tip { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 14px 0; border-top: 1px solid var(--line); }
+#ml .ml-tip b { font-weight: 500; }
+#ml .ml-tip p { max-width: 70ch; margin-top: 2px; }
+#ml .ml-tip button { flex: none; }
+#ml [role="switch"] { appearance: none; flex: none; position: relative; width: 40px; height: 24px; padding: 0; border: 0; border-radius: 99px; background: #9a9a9a; cursor: pointer; transition: background .15s; }
+#ml [role="switch"]::before { content: ""; position: absolute; top: 3px; inset-inline-start: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--bg); transition: inset-inline-start .15s; }
+#ml [role="switch"]:checked { background: var(--accent); }
+#ml [role="switch"]:checked::before { inset-inline-start: 19px; }
+
+/* Statistics: one ink for all bars, because every chart shows one thing */
+#ml h4 { margin: 0 0 10px; font-family: inherit; font-size: 13.5px; font-weight: 600; color: inherit; }
+#ml .st-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 14px 20px; margin: 4px 0 28px; }
+#ml .st-tile span { display: block; color: var(--muted); font-size: 12.5px; }
+#ml .st-tile b { font-size: 30px; font-weight: 300; letter-spacing: -.03em; }
+#ml .st-sec { padding-bottom: 26px; margin-bottom: 24px; }
+#ml .st-sec:last-child { border: 0; }
+#ml .st-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
+#ml .st-head h3 { margin: 0 auto 0 0; }
+#ml .st-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 26px 48px; }
+#ml .st-grid.after { margin: 26px 0 16px; }
+#ml .st-bars { margin: 0; }
+#ml .st-bars td { padding: 5px 0; border: 0; }
+#ml .st-bars td:first-child { width: 42%; padding-inline-end: 12px; white-space: normal; overflow-wrap: anywhere; line-height: 1.35; }
+#ml .st-bars td:last-child { width: 1%; padding-inline-start: 10px; }
+#ml .st-bars i { display: block; height: 14px; min-width: 3px; border-radius: 0 4px 4px 0; background: var(--accent); }
+#ml .st-bars tr:hover i { opacity: .7; }
+#ml .st-read { margin-bottom: 8px; min-height: 1.5em; }
+#ml .st-cols { display: flex; align-items: stretch; min-width: 100%; width: max-content; }
+#ml .st-cols button { flex: 1 1 0; min-width: 34px; padding: 0; border-radius: 0; background: none; font-weight: 400; }
+#ml .st-cols.thin button { min-width: 9px; }
+#ml .st-plot { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 150px; padding-top: 18px; border-bottom: 1px solid var(--line); }
+#ml .st-plot i { display: block; flex: none; width: min(24px, calc(100% - 2px)); border-radius: 4px 4px 0 0; background: var(--accent); }
+#ml .st-cols.thin .st-plot i { border-radius: 2px 2px 0 0; }
+#ml .st-plot em { margin-top: -18px; height: 18px; font-style: normal; font-size: 12px; }
+#ml .st-cols button:hover i, #ml .st-cols button:focus-visible i { opacity: .7; }
+#ml .st-cols small { display: block; height: 18px; margin-top: 5px; color: var(--muted); font-size: 11.5px; white-space: nowrap; width: 0; overflow: visible; }
+#ml .st-cols:not(.thin) small { width: auto; }
+#ml .st-link { padding: 0; border-radius: 3px; background: none; font-weight: 500; text-align: start; }
+#ml .st-link:hover { text-decoration: underline; }
+#ml .st-matrix { margin: 20px 0 10px; }
+#ml .st-matrix th, #ml .st-matrix td { padding-inline: 10px; text-align: center; }
+#ml .st-matrix th:first-child, #ml .st-matrix td:first-child { padding-inline-start: 0; text-align: start; }
+#ml .st-matrix a { display: block; color: var(--text); text-decoration: none; font-weight: 600; }
+#ml .st-matrix .no { color: var(--muted); }
+#ml .st-miss { border-top: 1px solid var(--line); }
+#ml .st-miss summary { display: flex; justify-content: space-between; padding: 11px 2px; cursor: pointer; list-style: none; }
+#ml .st-miss summary::before { content: "+"; width: 18px; color: var(--muted); }
+#ml .st-miss[open] summary::before { content: "−"; }
+#ml .st-miss summary span { margin-inline-end: auto; }
+#ml .st-miss b { font-weight: 400; color: var(--muted); }
+#ml .st-miss p { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0 0 14px 20px; }
+#ml .st-outs { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 14px 0 0; }
+#ml .st-out { color: var(--text); font-size: 13px; font-weight: 500; }
+#ml p.bad { color: var(--danger); }
+
 #ml-drop {
   position: fixed; inset: 12px; z-index: 10000; display: flex; align-items: center; justify-content: center; pointer-events: none;
   border: 2px dashed var(--text); border-radius: 14px; background: color-mix(in srgb, var(--bg) 88%, transparent); color: var(--text); font: 500 22px "Inter", system-ui, sans-serif;
@@ -105,9 +161,12 @@ html.dk #ml, html.dk #ml-drop { --bg: #161616; --card: #1e1e1e; --soft: #222; --
 
 @media (max-width: 800px) {
   #ml { width: 100vw; height: 100dvh; margin: 0; padding: 0 16px 24px; border: 0; border-radius: 0; }
-  #ml nav { gap: 12px; }
+  #ml header { flex-wrap: wrap; }
+  #ml nav { order: 1; flex-basis: 100%; gap: 16px; }
   #ml nav button { font-size: 21px; }
-  #ml header .ml-main { padding-inline: 14px; }
+  #ml header .ml-main { margin-inline-end: auto; }
+  #ml .ml-note { top: 104px; }
+  #ml .st-grid { grid-template-columns: minmax(0, 1fr); }
   #ml .ml-boxes { grid-template-columns: minmax(0, 1fr); }
   #ml input, #ml select { font-size: 16px; }
   #ml .ml-tools input { flex: 1 1 100%; }

@@ -233,5 +233,19 @@
     read(out);
     return out;
   }
-  root.Exif = { read: read, write: write };
+  // Puts the camera data of one JPEG into another that shows the same picture, already upright, in a new size.
+  function carry(from, to, width, height) {
+    const lay = layout(from);
+    if (!lay.app1) return to;
+    const tiff = shorten(from.slice(lay.app1[0] + 10, lay.app1[1])), t = open(tiff);
+    const put = (l, tag, n) => { const e = l.list.find((x) => x.tag === tag); if (!e) return 0; const old = t.num(e); if (e.type === 3) t.v.setUint16(e.at, n, t.le); else if (e.type === 4) t.v.setUint32(e.at, n, t.le); return old; };
+    if (put(t.ifd0, 0x0112, 1) > 1) t.v.setUint32(t.ifd0.off + 2 + t.ifd0.list.length * 12, 0, t.le);  // the small preview inside is not upright: leave it out
+    put(t.exif, 0xA002, width); put(t.exif, 0xA003, height);
+    const at = layout(to).insert, out = new Uint8Array(to.length + 10 + tiff.length);
+    out.set(to.subarray(0, at), 0);
+    out.set([0xFF, 0xE1, (tiff.length + 8) >> 8, (tiff.length + 8) & 255, 0x45, 0x78, 0x69, 0x66, 0, 0], at);
+    out.set(tiff, at + 10); out.set(to.subarray(at), at + 10 + tiff.length);
+    return out;
+  }
+  root.Exif = { read: read, write: write, carry: carry };
 })(typeof window === 'undefined' ? globalThis : window);
