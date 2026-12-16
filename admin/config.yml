@@ -51,7 +51,7 @@ collections:
       - {label: "Hidden photos", field: hidden, pattern: true}
       - {label: "Featured photos", field: featured, pattern: true}
     fields:
-      # The order matters: admin/index.html puts a section heading above description, featured, show_location and camera_info.
+      # The order matters: admin/index.html puts a folding section heading above description, featured, show_location and camera_info.
       - {label: "Image", name: image, widget: image, choose_url: false, hint: "Pick the original file. The site makes the small versions itself."}
       - {label: "Title", name: title, widget: string}
       - {label: "Category", name: category, widget: relation, collection: categories, search_fields: [title], value_field: "{{slug}}", display_fields: [title]}

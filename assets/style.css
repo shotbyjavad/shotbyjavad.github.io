@@ -83,6 +83,7 @@ button.icon{background:none;border:0;color:var(--fg);font-size:18px;cursor:point
 .chip span{color:var(--muted);margin-left:4px}
 .chips.big{margin-top:22px}.chips.big .chip{font-size:15px;padding:6px 16px}
 
+#featured{scroll-margin-top:90px}
 .eyebrow a:hover{color:var(--fg)}
 /* photo page */
 .photo{margin-top:18px}

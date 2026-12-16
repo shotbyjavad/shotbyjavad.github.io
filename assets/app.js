@@ -44,7 +44,7 @@
   };
 
   // photo page: the list the visitor came from is in the address (#in=category/cities, #in=location/..., #in=tag/...,
-  // #q=words). Newer / Older, the arrow keys and the full-screen view then stay inside that list.
+  // #in=featured, #q=words). Newer / Older, the arrow keys and the full-screen view then stay inside that list.
   var art = document.querySelector('article.photo'), here = art && art.dataset.slug;
   var ctx = /^#(in|q)=(.+)$/.exec(location.hash), ctxP = null;  // ctxP -> the photos of that list, or null = all photos
   if (art && ctx) {
@@ -55,9 +55,9 @@
       var l = ctx[1] === 'q' ? found(d, val) : d.filter(function (p) { return p.in[val]; });
       var i = l.findIndex(function (p) { return p.s === here; });
       if (i < 0) { ctx = null; return null; }
-      var kind = val.split('/')[0], up = { category: ['categories/', 'Categories'], location: ['locations/', 'Locations'], tag: ['tags/', 'Tags'] }[kind];
+      var kind = val.split('/')[0], up = { category: ['categories/', 'Categories'], location: ['locations/', 'Locations'], tag: ['tags/', 'Tags'], featured: ['', 'Home'] }[kind];
       var name = ctx[1] === 'q' ? '“' + val + '”' : l[i].in[val];
-      var href = root + (ctx[1] === 'q' ? 'search/?q=' + encodeURIComponent(val) : val + '/');
+      var href = root + (ctx[1] === 'q' ? 'search/?q=' + encodeURIComponent(val) : val === 'featured' ? '#featured' : val + '/');
       if (ctx[1] === 'q') up = ['search/', 'Search'];
       var link = '<a href="' + esc(href) + '">' + esc(name) + '</a>';
       var to = function (p, rel, text) { return p ? '<a rel="' + rel + '" href="' + root + 'photo/' + p.s + '/' + esc(location.hash) + '">' + text + '</a>' : ''; };

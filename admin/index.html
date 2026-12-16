@@ -163,25 +163,28 @@
   [class*="ControlPaneContainer"]:has(label[for^="home_count-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="google_verification-field"]),
   [class*="ControlPaneContainer"]:has(label[for^="home_count-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="bing_verification-field"]) { grid-column: auto; }
   }
-  [class*="ControlPaneContainer"]:has(label[for^="image-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="description-field"])::before,
-  [class*="ControlPaneContainer"]:has(label[for^="image-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="featured-field"])::before,
-  [class*="ControlPaneContainer"]:has(label[for^="image-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="show_location-field"])::before,
-  [class*="ControlPaneContainer"]:has(label[for^="image-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="camera_info-field"])::before,
-  [class*="ControlPaneContainer"]:has(label[for^="home_count-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="url-field"])::before,
-  [class*="ControlPaneContainer"]:has(label[for^="home_count-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="social-field"])::before,
-  [class*="ControlPaneContainer"]:has(label[for^="home_count-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="analytics_cloudflare-field"])::before,
-  [class*="ControlPaneContainer"]:has(label[for^="home_count-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="custom_domain-field"])::before {
-    display: block; grid-column: 1 / -1; margin: 20px 0 16px; padding-top: 22px; border-top: 1px solid var(--line);
-    font-size: 17px; font-weight: 500; letter-spacing: -.01em; color: var(--text);
+  /* the section headings are buttons, added by script (see "sections" at the bottom): they fold their fields */
+  #nc-root .sec-h {
+    display: flex; align-items: center; justify-content: space-between; width: 100%; margin: 14px 0 0; padding: 18px 2px 12px;
+    border: 0; border-top: 1px solid var(--line); background: none; color: var(--text); cursor: pointer; text-align: start;
+    font-size: 17px; font-weight: 500; letter-spacing: -.01em;
   }
-  [class*="ControlPaneContainer"]:has(label[for^="image-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="description-field"])::before { content: "Details"; }
-  [class*="ControlPaneContainer"]:has(label[for^="image-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="featured-field"])::before { content: "Publishing"; }
-  [class*="ControlPaneContainer"]:has(label[for^="image-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="show_location-field"])::before { content: "Shown on the photo page"; }
-  [class*="ControlPaneContainer"]:has(label[for^="image-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="camera_info-field"])::before { content: "More options"; }
-  [class*="ControlPaneContainer"]:has(label[for^="home_count-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="url-field"])::before { content: "Site"; }
-  [class*="ControlPaneContainer"]:has(label[for^="home_count-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="social-field"])::before { content: "Social networks"; }
-  [class*="ControlPaneContainer"]:has(label[for^="home_count-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="analytics_cloudflare-field"])::before { content: "Statistics"; }
-  [class*="ControlPaneContainer"]:has(label[for^="home_count-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="custom_domain-field"])::before { content: "Domain and search engines"; }
+  .sec-h::after { content: ""; width: 8px; height: 8px; margin: 0 6px 4px; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform .15s; }
+  .sec-h[aria-expanded="true"]::after { transform: rotate(-135deg); margin-bottom: -4px; }
+  .sec-h:hover::after { border-color: var(--text); }
+  .sec-h[aria-expanded="false"] + [data-folded] ~ .sec-h { margin-top: 0; }
+  [data-folded] { display: none !important; }
+  /* address of the photo's page: stays in view while scrolling */
+  #page-url {
+    position: sticky; top: -12px; z-index: 5; display: flex; align-items: center; gap: 6px; margin: 0 0 6px; padding: 8px 0;
+    background: var(--bg); border-bottom: 1px solid var(--line); font-size: 13px; color: var(--muted);
+  }
+  #page-url .pu-text { flex: 1 1 auto; min-width: 0; }
+  #page-url .pu-text a { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); font-weight: 500; text-decoration: none; }
+  #page-url .pu-text a:hover { text-decoration: underline; }
+  #page-url .pu-state { display: block; font-size: 12px; }
+  #page-url .pu-state.ok { color: #1a7f37; }
+  #page-url button, #page-url .pu-open { flex: none; padding: 6px 12px; border: 0; border-radius: 999px; background: var(--accent-soft); color: var(--text); font-size: 12.5px; font-weight: 600; text-decoration: none; cursor: pointer; }
   /* most fields are optional, so only the required ones are marked */
   [class*="FieldLabel"] > span { display: none; }
   [class*="ControlTopbar"] > [class*="FieldLabel"]:not(:has(> span))::after { content: " *"; color: var(--danger); position: static !important; display: inline !important; background: none !important; }
@@ -242,6 +245,9 @@
     [class*="AppHeaderSiteLink"], [class*="AppHeaderTestRepoIndicator"], [class*="BackCollection"], [class*="ToolbarSectionMeta"] { display: none !important; }
     [class*="ToolbarSectionBackLink"] { padding-inline: 12px; border-inline-end: 0 !important; }
     [class*="ControlPaneContainer"] { padding-inline: 16px !important; }
+    #page-url { position: static; flex-wrap: wrap; }
+    #page-url .pu-text { flex-basis: 100%; padding-inline-end: 40px; } /* room for the eye button */
+    #page-url .pu-text a { white-space: normal; overflow-wrap: anywhere; }
     /* 16px stops iPhones from zooming in when a field is tapped */
     #nc-root input[type="text"], #nc-root input:not([type]), #nc-root textarea { font-size: 16px !important; }
   }
@@ -396,6 +402,105 @@
       });
     });
   }, 600);
+
+  // --- sections: a button above the first field of each group folds the fields down to the next one.
+  // first field of the group -> [heading, open at first]. What you open or close is remembered on this device.
+  var SECTIONS = {
+    photo: { description: ['Details', true], featured: ['Publishing', true], show_location: ['Shown on the photo page', false], camera_info: ['More options', false] },
+    site: { url: ['Site', true], social: ['Social networks', true], analytics_cloudflare: ['Statistics', false], custom_domain: ['Domain and search engines', false] }
+  };
+  function isOpen(key, first) {
+    var v = null;
+    try { v = localStorage.getItem('admin-sec-' + key); } catch (e) {}
+    return v === null ? first : v === '1';
+  }
+  function setOpen(head, open) {
+    head.setAttribute('aria-expanded', open);
+    for (var el = head.nextElementSibling; el && !el.classList.contains('sec-h'); el = el.nextElementSibling) {
+      if (open) el.removeAttribute('data-folded'); else el.setAttribute('data-folded', '');
+    }
+  }
+  function formPane() {  // the form of a photo or of the site settings
+    var l = document.querySelector('label[for^="image-field"], label[for^="home_count-field"]');
+    var box = l && l.closest('[class*="ControlContainer"]');
+    return box && { el: box.parentElement, kind: /^image/.test(l.htmlFor) ? 'photo' : 'site' };
+  }
+  function addSections(pane) {
+    if (pane.el.querySelector('.sec-h')) return;
+    var defs = SECTIONS[pane.kind];
+    Array.prototype.slice.call(pane.el.children).forEach(function (f) {
+      var l = f.querySelector('label[for]'), name = l && l.htmlFor.replace(/-field-\d+$/, ''), d = defs[name];
+      if (!d) return;
+      var h = document.createElement('button');
+      h.type = 'button'; h.className = 'sec-h'; h.textContent = d[0];
+      h.setAttribute('data-key', pane.kind + '-' + name); h.setAttribute('data-first', d[1] ? '1' : '');
+      h.onclick = function () {
+        var open = h.getAttribute('aria-expanded') !== 'true';
+        setOpen(h, open);
+        try { localStorage.setItem('admin-sec-' + h.getAttribute('data-key'), open ? '1' : '0'); } catch (e) {}
+      };
+      pane.el.insertBefore(h, f);
+    });
+    pane.el.querySelectorAll('.sec-h').forEach(function (h) { setOpen(h, isOpen(h.getAttribute('data-key'), !!h.getAttribute('data-first'))); });
+  }
+
+  // --- address of the photo's page, above the form. After Save it says when the change is on the site: every publish gives
+  // sw.js a new version, so the page waits for that file to change.
+  var pageOf = {}, stateOf = {};  // by file name of the photo
+  var justMade = null;  // a new photo was saved: its file name is known only when Decap moves to its page
+  var swText = function () { return fetch('/sw.js?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }); };
+  function pageUrl(slug) { return location.origin + '/photo/' + slug + '/'; }
+  function afterSave(stem) {
+    var run = stateOf[stem] = { text: 'Saved. On the site in 1-2 minutes…', ok: false };
+    var show = function (text, ok) { if (stateOf[stem] === run) { run.text = text; run.ok = ok; tidy(); } };
+    var n = 0;
+    tidy();
+    swText().then(function (before) {
+      var t = setInterval(function () {
+        if (stateOf[stem] !== run) { clearInterval(t); return; }  // saved again: the newer save does the waiting
+        if (++n > 30) { clearInterval(t); show('Saved. Open the page to check it.', false); return; }
+        swText().then(function (now) {
+          if (!now || now === before) return;
+          clearInterval(t); show('Saved and on the site now', true);
+        }).catch(function () {});
+      }, 10000);
+    }).catch(function () {});
+  }
+  CMS.registerEventListener({ name: 'postSave', handler: function (ev) {
+    var en = ev.entry;
+    if (en.get('collection') !== 'photos') return;
+    var stem = en.get('slug');
+    if (!stem) { var m = /([^\/]+)\.ya?ml$/.exec(en.get('path') || ''); stem = m && m[1]; }
+    if (!stem) { justMade = { slug: en.getIn(['data', 'slug']) }; return; }
+    pageOf[stem] = slugify(en.getIn(['data', 'slug']) || stem);
+    afterSave(stem);
+  } });
+  function addUrl(pane) {
+    var m = /#\/collections\/photos\/entries\/([^\/?#]+)/.exec(location.hash), box = document.getElementById('page-url');
+    if (!m || pane.kind !== 'photo') { if (box) box.remove(); return; }
+    var stem = decodeURIComponent(m[1]);
+    if (justMade) { pageOf[stem] = slugify(justMade.slug || stem); justMade = null; afterSave(stem); return; }
+    if (!pageOf[stem]) { var f = pane.el.querySelector('input[id^="slug-field"]'); if (!f) return; pageOf[stem] = slugify(f.value || stem); }
+    var url = pageUrl(pageOf[stem]), st = stateOf[stem] || { text: '', ok: false }, sig = url + '|' + st.text;
+    if (box && box.parentElement === pane.el && box.getAttribute('data-sig') === sig) return;
+    if (box) box.remove();
+    box = document.createElement('div');
+    box.id = 'page-url'; box.setAttribute('data-sig', sig);
+    box.innerHTML = '<div class="pu-text"><a target="_blank" rel="noopener"></a><span class="pu-state" role="status"></span></div>' +
+      '<button type="button">Copy</button><a class="pu-open" target="_blank" rel="noopener">Open</a>';
+    var a = box.querySelector('a'), s = box.querySelector('.pu-state'), c = box.querySelector('button');
+    a.href = box.querySelector('.pu-open').href = url;
+    a.textContent = url.replace(/^https?:\/\//, '');
+    s.textContent = st.text; s.hidden = !st.text; s.className = 'pu-state' + (st.ok ? ' ok' : '');
+    c.onclick = function () {
+      navigator.clipboard.writeText(url).then(function () { c.textContent = 'Copied'; setTimeout(function () { c.textContent = 'Copy'; }, 1500); });
+    };
+    pane.el.insertBefore(box, pane.el.firstChild);
+  }
+  function tidy() { var p = formPane(); if (p) { addSections(p); addUrl(p); } }
+  var due = 0;
+  new MutationObserver(function () { if (!due) due = setTimeout(function () { due = 0; tidy(); }, 50); })
+    .observe(document.body, { childList: true, subtree: true });
 
   // light / dark button
   (function () {
