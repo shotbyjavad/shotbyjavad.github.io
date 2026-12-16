@@ -144,6 +144,8 @@ collections:
           - {label: "Photos on the home page", name: home_count, widget: number, value_type: int, min: 1, required: false}
           - {label: "Photos per page", name: per_page, widget: number, value_type: int, min: 1, required: false}
           - {label: "Show name next to the logo", name: show_name, widget: boolean, required: false, default: false}
+          - {label: "Size of the published photos", name: photo_size, widget: select, required: false, options: [{label: "2000 px, sharpest", value: "2000"}, {label: "1600 px", value: "1600"}, {label: "1280 px, smallest", value: "1280"}], hint: "Empty = 2000. See also Storage > Make smaller."}
+          - {label: "Quality of the published photos", name: photo_quality, widget: select, required: false, options: [{label: "Best", value: "best"}, {label: "Smaller files", value: "small"}], hint: "Empty = best."}
           - {label: "Keep full-size photos offline", name: offline_full, widget: boolean, required: false, default: false}
           - label: "Social profiles (username or full URL)"
             name: social
