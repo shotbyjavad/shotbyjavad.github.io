@@ -8,8 +8,11 @@ html.dk #ml, html.dk #ml-drop { --bg: #161616; --card: #1e1e1e; --soft: #222; --
 #ml::backdrop { background: rgba(0, 0, 0, .5); }
 #ml * { box-sizing: border-box; }
 #ml header { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 10px; padding: 18px 0 12px; background: var(--bg); }
-#ml h2, #ml h3 { font-family: inherit; color: inherit; }
-#ml h2 { margin: 0 auto 0 0; font-size: 28px; font-weight: 300; letter-spacing: -.03em; }
+#ml h3, #ml p { font-family: inherit; }
+#ml h3 { color: inherit; }
+#ml nav { display: flex; gap: 18px; margin-inline-end: auto; }
+#ml nav button { padding: 0; border-radius: 4px; background: none; color: var(--muted); font-size: 28px; font-weight: 300; letter-spacing: -.03em; }
+#ml nav button[aria-current="true"], #ml nav button:hover { color: var(--text); }
 #ml h3 { margin: 0 0 12px; font-size: 16px; font-weight: 500; }
 #ml button { padding: 8px 14px; border: 0; border-radius: 999px; background: var(--accent-soft); color: var(--text); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 #ml button:disabled { opacity: .5; cursor: default; }
@@ -47,6 +50,22 @@ html.dk #ml, html.dk #ml-drop { --bg: #161616; --card: #1e1e1e; --soft: #222; --
 #ml .ml-bar { height: 3px; margin-top: 6px; border-radius: 3px; background: var(--accent-soft); overflow: hidden; }
 #ml .ml-bar i { display: block; width: 0; height: 100%; background: var(--accent); transition: width .2s; }
 #ml .done .ml-bar, #ml .same .ml-bar, #ml .error .ml-bar { display: none; }
+
+#ml .ml-boxes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-bottom: 30px; }
+#ml .ml-box { margin: 0; padding: 20px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+#ml .ml-box h3 { margin: 0; }
+#ml .ml-size { margin: 14px 0 0; color: var(--muted); }
+#ml .ml-size b { color: var(--text); font-size: 28px; font-weight: 300; letter-spacing: -.03em; }
+#ml .ml-box .ml-bar { height: 6px; margin: 8px 0; }
+#ml .ml-bar.full i { background: var(--danger); }
+#ml table { width: 100%; margin: 14px 0; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+#ml td, #ml th { padding: 9px 0; border-top: 1px solid var(--line); text-align: end; font-weight: 400; white-space: nowrap; }
+#ml td:first-child, #ml th:first-child { text-align: start; white-space: normal; }
+#ml th { border-top: 0; color: var(--muted); font-size: 12.5px; }
+#ml .ml-cats td + td, #ml .ml-cats th + th { padding-inline-start: 18px; }
+#ml tfoot td { font-weight: 600; }
+#ml .ml-scroll { overflow-x: auto; }
+#ml .ml-row + .ml-sub { margin-top: 18px; }
 
 #ml .ml-back { margin: 0 0 14px; }
 #ml .ml-one { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; }
@@ -86,8 +105,10 @@ html.dk #ml, html.dk #ml-drop { --bg: #161616; --card: #1e1e1e; --soft: #222; --
 
 @media (max-width: 800px) {
   #ml { width: 100vw; height: 100dvh; margin: 0; padding: 0 16px 24px; border: 0; border-radius: 0; }
-  #ml h2, #ml h3 { font-family: inherit; color: inherit; }
-#ml h2 { font-size: 24px; }
+  #ml nav { gap: 12px; }
+  #ml nav button { font-size: 21px; }
+  #ml header .ml-main { padding-inline: 14px; }
+  #ml .ml-boxes { grid-template-columns: minmax(0, 1fr); }
   #ml input, #ml select { font-size: 16px; }
   #ml .ml-tools input { flex: 1 1 100%; }
   #ml .ml-tools select { flex: 1 1 0; }

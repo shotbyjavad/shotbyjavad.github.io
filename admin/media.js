@@ -7,7 +7,8 @@
   // ---------------------------------------------------------------- GitHub
   const conf = fetch('config.yml').then((r) => r.text()).then((t) => {
     const g = (k) => (new RegExp('^  ' + k + ':\\s*(\\S+)', 'm').exec(t) || [])[1];
-    return { api: (g('api_root') || 'https://api.github.com') + '/repos/' + g('repo'), branch: g('branch') || 'main' };
+    const root = (g('api_root') || 'https://api.github.com') + '/repos/', owner = g('repo').split('/')[0];
+    return { api: root + g('repo'), site: root + owner + '/' + owner + '.github.io', branch: g('branch') || 'main' };
   });
   function token() { try { return JSON.parse(localStorage.getItem('decap-cms-user')).token; } catch (e) { return ''; } }
   function fail(status) {
@@ -18,7 +19,7 @@
     const c = await conf; opt = opt || {};
     let r;
     try {
-      r = await fetch(c.api + path, {
+      r = await fetch((opt.site ? c.site : c.api) + path, {
         method: opt.method || 'GET', cache: 'no-store',
         headers: { Authorization: 'token ' + token(), Accept: opt.raw ? 'application/vnd.github.raw' : 'application/vnd.github+json' },
         body: opt.body ? JSON.stringify(opt.body) : undefined
@@ -137,7 +138,7 @@
     photos = await Promise.all(l.map(async (f) => {
       const t = await text(f.sha), stem = f.path.replace(/\.ya?ml$/, '');
       return {
-        stem: stem, path: PHOTOS + '/' + f.path, image: base(yget(t, 'image')), title: yget(t, 'title') || stem, alt: yget(t, 'alt'),
+        stem: stem, path: PHOTOS + '/' + f.path, image: base(yget(t, 'image')), category: yget(t, 'category'), title: yget(t, 'title') || stem, alt: yget(t, 'alt'),
         location: yget(t, 'location'), slug: slugify(yget(t, 'slug') || stem), date: !!yget(t, 'date'), camera: /^camera_info:\s*\n\s+\S/m.test(t)
       };
     }));
@@ -149,7 +150,7 @@
     thumbs = {}; r[2].forEach((x) => { thumbs[x.s] = '/' + x.i; });
   }
   const usedBy = (f) => photos.filter((p) => p.image.toLowerCase() === f.name.toLowerCase());
-  const mb = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1e3)) + ' KB');
+  const mb = (n) => (n >= 1e9 ? (n / 1e9).toFixed(1) + ' GB' : n >= 1e6 ? (n / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1e3)) + ' KB');
 
   // small pictures, kept on this device by content
   const idb = new Promise((res) => {
@@ -186,14 +187,16 @@
     [].concat(kids || []).forEach((k) => { if (k) e.append(k); });
     return e;
   }
-  let dlg, body, note, queueBox, pick = null, insert = null, view = null, find = '', only = 'all', sort = 'name';
+  let dlg, body, note, queueBox, tabs, pick = null, insert = null, view = null, find = '', only = 'all', sort = 'name';
   function build() {
     const input = el('input', { type: 'file', multiple: true, accept: '.jpg,.jpeg,.png,.webp,.tif,.tiff', hidden: true, onchange: () => { add(input.files); input.value = ''; } });
     note = el('p', { className: 'ml-note' }); queueBox = el('div', { className: 'ml-queue' }); body = el('div', { className: 'ml-body' });
     note.setAttribute('role', 'status');
     dlg = el('dialog', { id: 'ml', ariaLabel: 'Media' }, [
       el('header', {}, [
-        el('h2', { textContent: 'Media' }),
+        tabs = el('nav', {}, [
+          el('button', { type: 'button', textContent: 'Media', onclick: () => leave(grid) }),
+          el('button', { type: 'button', textContent: 'Storage', onclick: () => leave(storage) })]),
         el('button', { type: 'button', className: 'ml-main', textContent: 'Upload photos', onclick: () => input.click() }),
         el('button', { type: 'button', className: 'ml-x', ariaLabel: 'Close', textContent: '✕', onclick: () => leave(close) }), input
       ]), note, queueBox, body]);
@@ -206,15 +209,17 @@
   async function show(opt) {
     if (!dlg) build();
     pick = opt && opt.id ? { value: base(String(opt.value || '')) } : null;
-    view = null; say('');
+    view = null; say(''); tab(0);
     if (!dlg.open) dlg.showModal();
+    if (opt && opt.storage) { storage(); return; }
     if (!files.length) body.replaceChildren(el('p', { className: 'ml-empty', textContent: 'Loading…' })); else grid();
     try { await load(); if (!view) grid(); } catch (e) { say(e.message, true); if (!files.length) body.replaceChildren(); }
   }
   function choose(name) { if (!pick) return; close(); chosen = { hash: location.hash, name: name }; insert('uploads/' + name); }
 
+  function tab(n) { Array.from(tabs.children).forEach((b, i) => b.setAttribute('aria-current', i === n)); tabs.lastChild.hidden = !!pick; }
   function grid() {
-    view = null;
+    view = null; tab(0);
     const cards = el('div', { className: 'ml-grid' }), count = el('span', { className: 'ml-count' });
     const draw = () => {
       const q = find.trim().toLowerCase();
@@ -253,6 +258,86 @@
     if (pick) cell.append(el('button', { type: 'button', className: 'ml-info', textContent: 'Details', onclick: () => details(f) }));
     return cell;
   }
+
+  // ---------------------------------------------------------------- storage: what takes how much room in the two repositories
+  // GitHub's limits for a free account: a Pages site and its repository 1 GB, any other repository 10 GB (recommended).
+  const SITE_MAX = 1e9, SOURCE_MAX = 10e9;
+  async function storage() {
+    const me = view = { dirty: () => false };
+    tab(1); dlg.scrollTop = 0;
+    body.replaceChildren(el('p', { className: 'ml-empty', textContent: 'Measuring…' }));
+    let src, site, srcInfo, siteInfo, titles = {};
+    try {
+      const all = (opt) => gh('/git/trees/' + opt.ref + '?recursive=1', opt).then((t) => t.tree.filter((x) => x.type === 'blob'));
+      const head = await headSha();
+      [src, site, srcInfo, siteInfo] = await Promise.all([all({ ref: head }), all({ ref: 'main', site: true }), gh(''), gh('', { site: true }), load()]);
+      await Promise.all(src.filter((x) => /^content\/categories\/[^/]+\.ya?ml$/.test(x.path)).map(async (x) => {
+        const stem = base(x.path).replace(/\.ya?ml$/, ''); titles[stem] = yget(await text(x.sha), 'title') || stem;
+      }));
+    } catch (e) { if (view === me) { body.replaceChildren(); say(e.message, true); } return; }
+    if (view !== me) return;
+    const sum = (l, re) => l.filter((x) => !re || re.test(x.path)).reduce((s, x) => s + x.size, 0), count = (l, re) => l.filter((x) => re.test(x.path)).length;
+    const rest = (total, rows) => total - rows.reduce((s, r) => s + r[1], 0);
+
+    const srcSum = sum(src), siteSum = sum(site);
+    const srcRows = [['Original photos (' + count(src, /^uploads\//) + ')', sum(src, /^uploads\//)], ['Logo and design files', sum(src, /^brand\//)], ['Texts and settings', sum(src, /^content\//)]];
+    srcRows.push(['The program of the site', rest(srcSum, srcRows)]);
+    const siteRows = [['Photos, large (2000 px)', sum(site, /^img\/.*-2000\.jpg$/)], ['Photos, medium (1280 px)', sum(site, /^img\/.*-1280\.webp$/)], ['Photos, small (640 px)', sum(site, /^img\/.*-640\.webp$/)],
+      ['Pages (' + count(site, /\.html$/) + ')', sum(site, /^(?!admin\/).*\.html$/)]];
+    siteRows.push(['Logo, icons, admin and the rest', rest(siteSum, siteRows)]);
+    // GitHub's own figure also counts older versions, but it is updated late and can be behind the files themselves
+    const old = (info, s) => Math.max(0, info.size * 1024 - s);
+    const srcOld = old(srcInfo, srcSum), siteOld = old(siteInfo, siteSum);
+    if (srcOld > 1e6) srcRows.push(['Older versions and deleted files', srcOld]);
+    if (siteOld > 1e6) siteRows.push(['Older versions', siteOld]);
+
+    const onSite = {};  // page name -> bytes of its three pictures
+    site.forEach((x) => { const m = /^img\/(.+)-[0-9a-f]{10}-(?:640\.webp|1280\.webp|2000\.jpg)$/.exec(x.path); if (m) onSite[m[1]] = (onSite[m[1]] || 0) + x.size; });
+    const slugs = Object.keys(onSite).length, room = (max, used, bytes, n) => (n ? Math.max(0, Math.floor((max - used) / (bytes / n) / 10) * 10) : 0);
+    const cats = {}, counted = {};
+    photos.forEach((p) => {
+      const c = cats[p.category] = cats[p.category] || { name: titles[p.category] || p.category || 'No category', n: 0, src: 0, site: 0 }, f = files.find((x) => x.name.toLowerCase() === p.image.toLowerCase());
+      c.n++; c.site += onSite[p.slug] || 0;
+      if (f && !counted[f.name]) { counted[f.name] = true; c.src += f.size; }
+    });
+    const free = files.filter((f) => !usedBy(f).length), rows = Object.values(cats).sort((a, b) => b.src - a.src);
+    const pct = (a, b) => { const x = a / b * 100; return (x > 0 && x < 0.1 ? 'under 0.1' : x < 10 ? x.toFixed(1) : Math.round(x)) + '%'; };
+
+    const box = (title, name, note, used, max, list, more) => {
+      const bar = el('div', { className: 'ml-bar' + (used / max > 0.8 ? ' full' : '') }, el('i')); bar.firstChild.style.width = Math.max(0.5, Math.min(100, used / max * 100)) + '%';
+      return el('section', { className: 'ml-box' }, [el('h3', { textContent: title }), el('p', { className: 'ml-sub', textContent: name }),
+        el('p', { className: 'ml-size' }, [el('b', { textContent: mb(used) }), ' of ' + mb(max).replace('.0', '') + ' (' + pct(used, max) + ')']), bar,
+        el('p', { className: 'ml-sub', textContent: more }),
+        el('table', {}, list.filter((r) => r[1] > 0).map((r) => el('tr', {}, [el('td', { textContent: r[0] }), el('td', { textContent: mb(r[1]) })]))),
+        el('p', { className: 'ml-sub', textContent: note })]);
+    };
+    const about = (n) => (n ? 'Room for about ' + n.toLocaleString('en') + ' more photos like yours.' : '');
+    const cell = (t, tag) => el(tag || 'td', { textContent: t });
+    const line = (c) => el('tr', {}, [cell(c.name), cell(c.n), cell(mb(c.src)), cell(c.site ? mb(c.site) : '-'), cell(c.site && c.src ? pct(c.site, c.src) : '-')]);
+    const total = rows.reduce((t, c) => ({ name: 'Total', n: t.n + c.n, src: t.src + c.src, site: t.site + c.site }), { n: 0, src: 0, site: 0 });
+    if (free.length) { total.n += free.length; total.src += free.reduce((s, f) => s + f.size, 0); }
+    body.replaceChildren(
+      el('div', { className: 'ml-boxes' }, [
+        box('Public site', siteInfo.full_name, 'Visitors only get these smaller copies.', siteSum + siteOld, SITE_MAX, siteRows, about(room(SITE_MAX, siteSum + siteOld, sum(site, /^img\//), slugs))),
+        box('Private source', srcInfo.full_name, 'The original photos stay here at full size. A deleted or replaced file still takes room, as an older version.', srcSum + srcOld, SOURCE_MAX, srcRows, about(room(SOURCE_MAX, srcSum + srcOld, srcRows[0][1], files.length)))
+      ]),
+      el('h3', { textContent: 'By category' }),
+      el('div', { className: 'ml-scroll' }, el('table', { className: 'ml-cats' }, [
+        el('thead', {}, el('tr', {}, ['Category', 'Photos', 'Originals (private)', 'On the site (public)', 'Public / original'].map((t) => cell(t, 'th')))),
+        el('tbody', {}, rows.map(line).concat(free.length ? [line({ name: 'Not used in a photo', n: free.length, src: free.reduce((s, f) => s + f.size, 0), site: 0 })] : [])),
+        el('tfoot', {}, line(total))])),
+      el('div', { className: 'ml-row' }, [
+        el('button', { type: 'button', textContent: 'Largest files', onclick: () => { only = 'all'; sort = 'size'; find = ''; grid(); } }),
+        free.length && el('button', { type: 'button', textContent: 'Show unused files', onclick: () => { only = 'free'; find = ''; grid(); } })]),
+      el('p', { className: 'ml-sub', textContent: 'Limits of a free GitHub account: 1 GB for a public site and 100 GB of visits a month, 10 GB recommended for a repository, 100 MB for one file (50 MB here). A change you just saved is counted on the public side after 1-2 minutes.' }));
+  }
+  setInterval(() => {  // "Storage" under the collections, next to Photos and Categories
+    const ul = document.querySelector('[class*="SidebarNavList"]');
+    if (!ul || ul.querySelector('#nav-storage')) return;
+    const a = ul.querySelector('a'); if (!a) return;
+    const b = el('a', { id: 'nav-storage', href: '#', textContent: 'Storage', className: a.className.replace(/\S*active\S*/g, ''), onclick: (e) => { e.preventDefault(); show({ storage: true }); } });
+    ul.append(el('li', {}, b));
+  }, 600);
 
   // ---------------------------------------------------------------- one file
   const openStem = () => { const m = /#\/collections\/photos\/entries\/([^\/?#]+)/.exec(location.hash); return m ? decodeURIComponent(m[1]) : ''; };
