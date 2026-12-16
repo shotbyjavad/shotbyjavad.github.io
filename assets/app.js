@@ -20,6 +20,54 @@
     try { localStorage.setItem('theme', el.dataset.theme); } catch (e) {}
   });
 
+  // round "back to top" button, after about one screen of scrolling
+  var top = document.createElement('button');
+  top.type = 'button'; top.className = 'totop'; top.innerHTML = '&uarr;';
+  top.title = 'Back to top'; top.setAttribute('aria-label', 'Back to top');
+  top.addEventListener('click', function () {
+    window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
+  document.body.appendChild(top);
+  var onScroll = function () { top.classList.toggle('on', window.scrollY > Math.min(600, window.innerHeight * 0.8)); };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  var photosP = null;
+  var loadPhotos = function () { return photosP = photosP || fetch(root + 'search.json').then(function (r) { return r.json(); }); };
+  var found = function (d, text) {  // the photos that match all words of a search
+    var terms = text.toLowerCase().split(/\s+/).filter(Boolean);
+    return !terms.length ? [] : d.filter(function (p) {
+      var hay = (p.t + ' ' + p.l + ' ' + p.c + ' ' + p.g.join(' ') + ' ' + p.d).toLowerCase();
+      return terms.every(function (t) { return hay.indexOf(t) > -1; });
+    });
+  };
+
+  // photo page: the list the visitor came from is in the address (#in=category/cities, #in=location/..., #in=tag/...,
+  // #q=words). Newer / Older, the arrow keys and the full-screen view then stay inside that list.
+  var art = document.querySelector('article.photo'), here = art && art.dataset.slug;
+  var ctx = /^#(in|q)=(.+)$/.exec(location.hash), ctxP = null;  // ctxP -> the photos of that list, or null = all photos
+  if (art && ctx) {
+    var pnav = document.getElementById('pnav'), val = '';
+    try { val = decodeURIComponent(ctx[2]); } catch (e) {}
+    pnav.style.visibility = 'hidden';
+    ctxP = loadPhotos().then(function (d) {
+      var l = ctx[1] === 'q' ? found(d, val) : d.filter(function (p) { return p.in[val]; });
+      var i = l.findIndex(function (p) { return p.s === here; });
+      if (i < 0) { ctx = null; return null; }
+      var kind = val.split('/')[0], up = { category: ['categories/', 'Categories'], location: ['locations/', 'Locations'], tag: ['tags/', 'Tags'] }[kind];
+      var name = ctx[1] === 'q' ? '“' + val + '”' : l[i].in[val];
+      var href = root + (ctx[1] === 'q' ? 'search/?q=' + encodeURIComponent(val) : val + '/');
+      if (ctx[1] === 'q') up = ['search/', 'Search'];
+      var link = '<a href="' + esc(href) + '">' + esc(name) + '</a>';
+      var to = function (p, rel, text) { return p ? '<a rel="' + rel + '" href="' + root + 'photo/' + p.s + '/' + esc(location.hash) + '">' + text + '</a>' : ''; };
+      document.getElementById('crumb').innerHTML = '<a href="' + root + up[0] + '">' + up[1] + '</a><span>/</span>' + link;
+      pnav.innerHTML = to(l[i - 1], 'prev', '&larr; Newer') + '<span class="where">' + link + ' &middot; ' + (i + 1) + ' / ' + l.length + '</span>' + to(l[i + 1], 'next', 'Older &rarr;');
+      return l;
+    }).catch(function () { ctx = null; return null; }).then(function (l) { pnav.style.visibility = ''; return l; });
+  }
+  if (art) window.addEventListener('hashchange', function () { location.reload(); });
+
   // photo page: arrow-key navigation + share
   document.addEventListener('keydown', function (ev) {
     if (document.querySelector('dialog[open]')) return;  // the full-screen view has its own keys
@@ -67,12 +115,19 @@
     });
   }
 
-  // full-screen view: swipe (phone), arrow keys or buttons (PC) through all photos, newest first.
+  // photos: no right-click "Save image" and no dragging to the desktop. This only discourages; see /license/.
+  ['contextmenu', 'dragstart'].forEach(function (n) {
+    document.addEventListener(n, function (ev) {
+      if (ev.target.closest && ev.target.closest('.grid img, .card img, .photo figure, .strip img')) ev.preventDefault();
+    });
+  });
+
+  // full-screen view: swipe (phone), arrow keys or buttons (PC) through the list the visitor came from, else all photos.
   // The slides are a sideways scroll-snap strip, so swiping and pinch-zoom are the browser's own.
-  var art = document.querySelector('article.photo'), fs = document.getElementById('fs');
+  var fs = document.getElementById('fs');
   if (art && fs && window.HTMLDialogElement) {
-    var fimg = art.querySelector('figure img'), here = art.dataset.slug;
-    var dlg = null, strip, cap, prevB, nextB, list = [], at = 0, list_p = null;
+    var fimg = art.querySelector('figure img');
+    var dlg = null, shown = false, moving = false, strip, cap, prevB, nextB, list = [], at = 0, list_p = null;
 
     var load = function (i) {
       var s = strip.children[i], p = list[i];
@@ -96,8 +151,20 @@
     var go = function (d, jump) {
       var i = Math.max(0, Math.min(list.length - 1, at + d));
       var calm = jump || matchMedia('(prefers-reduced-motion: reduce)').matches;
+      moving = !calm;
       strip.scrollTo({ left: i * strip.clientWidth, behavior: calm ? 'instant' : 'smooth' });
       show(i);
+      settle(400);
+    };
+    var timer, settle = function (ms) {  // once the strip is at rest
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        if (!dlg.open) return;
+        var i = Math.round(strip.scrollLeft / strip.clientWidth);
+        if (moving && i !== at) strip.scrollTo({ left: at * strip.clientWidth, behavior: 'instant' });  // the smooth move got stuck: finish it
+        else if (i !== at && list[i]) show(i);  // swiped
+        moving = false;
+      }, ms);
     };
     var close = function () { history.back(); };  // the phone's back button does the same: see popstate
     var build = function () {
@@ -116,16 +183,12 @@
       prevB.onclick = function () { go(-1); };
       nextB.onclick = function () { go(1); };
       strip.addEventListener('click', function (ev) { if (ev.target.tagName !== 'IMG') close(); });
-      var t;
-      strip.addEventListener('scroll', function () {  // after a swipe has settled
-        clearTimeout(t);
-        t = setTimeout(function () {
-          var i = Math.round(strip.scrollLeft / strip.clientWidth);
-          if (dlg.open && i !== at && list[i]) show(i);
-        }, 90);
-      });
+      strip.addEventListener('scroll', function () { settle(90); });
+      // a finger or the wheel takes over from a running arrow-key move
+      ['pointerdown', 'wheel'].forEach(function (n) { strip.addEventListener(n, function () { moving = false; }, { passive: true }); });
       window.addEventListener('resize', function () { if (dlg.open) go(0, true); });  // phone turned sideways
       dlg.addEventListener('cancel', function (ev) { ev.preventDefault(); close(); });  // Esc
+      dlg.addEventListener('close', function () { if (shown) close(); });  // some browsers close it on Esc / back without asking
       dlg.addEventListener('keydown', function (ev) {
         if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
         if (ev.key === 'ArrowLeft') { ev.preventDefault(); go(-1); }
@@ -136,7 +199,7 @@
       if (dlg && dlg.open) return;
       // a hidden photo is not in the list, and offline the list may be missing: then show this photo alone
       var alone = [{ s: here, t: art.querySelector('h1').textContent, i: fimg.src, f: fimg.src, w: +fimg.getAttribute('width'), h: +fimg.getAttribute('height'), k: 'none' }];
-      list_p = list_p || fetch(root + 'search.json').then(function (r) { return r.json(); }).then(function (d) {
+      list_p = list_p || Promise.resolve(ctxP).then(function (l) { return l || loadPhotos(); }).then(function (d) {
         d.forEach(function (p) { p.i = root + p.i; p.f = root + p.f; p.w = +p.w; });
         return d.some(function (p) { return p.s === here; }) ? d : alone;
       }).catch(function () { return alone; });
@@ -148,14 +211,16 @@
         history.pushState({ lb: 1 }, '');
         document.documentElement.style.overflow = 'hidden';
         dlg.showModal();
+        shown = true;
         go(0, true);
       });
     };
     window.addEventListener('popstate', function () {
-      if (!dlg || !dlg.open) return;
-      dlg.close();
+      if (!shown) return;
+      shown = false;
+      if (dlg.open) dlg.close();
       document.documentElement.style.overflow = '';
-      if (list[at].s !== here) location.href = root + 'photo/' + list[at].s + '/';  // page of the photo you stopped at
+      if (list[at].s !== here) location.href = root + 'photo/' + list[at].s + '/' + (ctx ? location.hash : '');  // page of the photo you stopped at
       else fs.focus();
     });
     fimg.addEventListener('click', open);
@@ -166,17 +231,12 @@
   var q = document.getElementById('q');
   if (q) {
     var out = document.getElementById('results'), status = document.getElementById('status'), data = [];
-    var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
     var render = function () {
-      var terms = q.value.toLowerCase().split(/\s+/).filter(Boolean);
-      if (!terms.length) { out.innerHTML = ''; status.textContent = ''; return; }
-      var hits = data.filter(function (p) {
-        var hay = (p.t + ' ' + p.l + ' ' + p.c + ' ' + p.g.join(' ') + ' ' + p.d).toLowerCase();
-        return terms.every(function (t) { return hay.indexOf(t) > -1; });
-      });
+      if (!q.value.trim()) { out.innerHTML = ''; status.textContent = ''; return; }
+      var hits = found(data, q.value), from = '#q=' + encodeURIComponent(q.value.trim());
       status.textContent = hits.length + ' result' + (hits.length === 1 ? '' : 's');
       out.innerHTML = hits.map(function (p) {
-        return '<a class="tile" href="' + root + 'photo/' + p.s + '/" style="aspect-ratio:' + p.w + '/' + p.h + ';background:' + p.k +
+        return '<a class="tile" href="' + root + 'photo/' + p.s + '/' + from + '" style="aspect-ratio:' + p.w + '/' + p.h + ';background:' + p.k +
           '"><img loading="lazy" src="' + root + p.i + '"' +
           (p.mw > p.iw ? ' srcset="' + root + p.i + ' ' + p.iw + 'w, ' + root + p.m + ' ' + p.mw + 'w" sizes="(max-width:520px) 100vw, (max-width:900px) 50vw, 410px"' : '') +
           ' alt="' + esc(p.t) + '"><span class="cap">' + esc(p.t) + '</span></a>';
@@ -184,7 +244,7 @@
     };
     q.value = new URLSearchParams(location.search).get('q') || '';
     q.addEventListener('input', render);
-    fetch(root + 'search.json').then(function (r) { return r.json(); }).then(function (d) { data = d; render(); });
+    loadPhotos().then(function (d) { data = d; render(); });
   }
 
   // service worker (only works over http(s), not file://)

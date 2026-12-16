@@ -108,23 +108,21 @@
   [class*="EditorContainer"], [class*="ToolbarContainer"], [class*="AppMainContainer"] { min-width: 0 !important; }
   [class*="ToolbarContainer"] { background: var(--card) !important; border-bottom: 1px solid var(--line); box-shadow: none !important; }
   [class*="ControlPaneContainer"] { background: var(--bg) !important; }
-  [class*="ControlPaneContainer"] > div { max-width: 720px; margin-inline: auto; }
-  [class*="ControlContainer"] { background: transparent; border: 0; border-bottom: 1px solid var(--line); padding: 18px 2px; margin: 0; }
-  [class*="ControlContainer"] [class*="ControlContainer"] { padding: 12px 0; }
-  [class*="ControlContainer"] [class*="ControlContainer"]:last-child { border-bottom: 0; }
+  [class*="ControlContainer"] { background: transparent; border: 0; padding: 8px 0; margin: 0 !important; }
+  [class*="ControlContainer"] [class*="ControlContainer"] { padding: 6px 0; }
   [class*="FieldLabel"] {
-    background: transparent !important; color: var(--text) !important; padding: 0 0 8px !important;
+    background: transparent !important; color: var(--text) !important; padding: 0 0 6px !important;
     font-size: 13.5px !important; font-weight: 600; text-transform: none !important; letter-spacing: 0; border-radius: 0 !important;
   }
   [class*="FieldLabel"] span { color: var(--muted); font-weight: 400; }
-  [class*="ControlHint"] { color: var(--muted) !important; font-size: 12.5px !important; line-height: 1.6; padding: 6px 0 0 !important; margin: 0 !important; }
+  [class*="ControlHint"] { color: var(--muted) !important; font-size: 12.5px !important; line-height: 1.5; padding: 5px 0 0 !important; margin: 0 !important; }
   /* Decap draws a thick frame around every widget: remove it and keep one thin line on the input itself */
   [class*="ControlContainer"] > div:not([class*="ControlTopbar"]), [class*="ControlContainer"] > span > div, [class$="-container"], [class*="-container "] {
     border: 0 !important; padding: 0 !important; background: transparent !important; border-radius: 0 !important; min-height: 0 !important;
   }
   #nc-root input[type="text"], #nc-root input[type="number"], #nc-root input[type="datetime-local"], #nc-root input:not([type]), #nc-root textarea, [class*="-control"] {
     background: var(--card) !important; color: var(--text); border: 1px solid #d9d9d9 !important; border-radius: 8px !important;
-    box-shadow: none !important; padding: 10px 12px !important; font-size: 14.5px !important; min-height: 44px;
+    box-shadow: none !important; padding: 8px 12px !important; font-size: 14.5px !important; min-height: 40px;
   }
   #nc-root [class*="-control"] { padding: 0 4px !important; }
   #nc-root [class*="-control"] input { border: 0 !important; padding: 0 !important; min-height: 0; background: transparent !important; outline: 0; }
@@ -132,22 +130,79 @@
   #nc-root [class*="-control"] input:focus { outline: 0 !important; }
   /* on/off fields: one row, switch on the right */
   [class*="ControlContainer"]:has(> div > [role="switch"]), [class*="ControlContainer"]:has(> div > div > [role="switch"]) {
-    display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 20px; padding-block: 13px;
+    display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 20px; padding-block: 8px;
   }
   [class*="ControlContainer"]:has(> div > [role="switch"]) [class*="FieldLabel"], [class*="ControlContainer"]:has(> div > div > [role="switch"]) [class*="FieldLabel"] { padding: 0 !important; }
-  [class*="ControlContainer"]:has([role="switch"]) > [class*="ControlHint"] { grid-column: 1 / -1; padding-inline-end: 70px !important; }
+  [class*="ControlContainer"]:has([role="switch"]) > [class*="ControlHint"] { grid-column: 1; padding: 0 !important; }
+  /* date: the field and its Now / Clear buttons fit in half a row */
+  [class*="DateTimeControl"] { display: flex !important; flex-wrap: nowrap; align-items: center; gap: 4px; }
+  #nc-root [class*="DateTimeControl"] input { flex: 1 1 auto; min-width: 0; padding-inline: 10px 6px !important; }
+  [class*="DateTimeControl"] [class*="-Buttons"] { display: flex; width: auto !important; gap: 4px; }
+  [class*="DateTimeControl"] button { margin: 0 !important; padding: 6px 9px !important; }
   /* picture field */
   [class*="ControlContainer"] [class*="ImageWrapper"] { width: 220px; height: 148px; border-radius: 4px; box-shadow: none; }
   [class*="ControlContainer"] [class*="ImageWrapper"] img { width: 100%; height: 100%; object-fit: cover; }
   [class*="FileWidgetButton"] { display: inline-flex !important; margin: 0 6px 0 0 !important; }
   /* folded groups (camera info, links, social profiles) */
   [class*="TopBarContainer"] { background: var(--soft) !important; border: 1px solid var(--line); border-radius: 8px !important; padding: 4px 10px !important; margin: 0 !important; }
-  [class*="TopBarContainer"] + div { padding-inline-start: 14px !important; }
+  /* --- sections: short fields share a row, a heading starts each group (the order is in config.yml) --- */
+  [class*="ControlPaneContainer"] {
+    width: 100%; box-sizing: border-box; display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; align-content: start;
+    padding: 12px max(20px, calc(50% - 360px)) 80px !important;
+  }
+  [class*="ControlPaneContainer"] > * { grid-column: 1 / -1; min-width: 0; }
+  @media (min-width: 801px) {
+  [class*="ControlPaneContainer"]:has(label[for^="image-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="category-field"]),
+  [class*="ControlPaneContainer"]:has(label[for^="image-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="also_in-field"]),
+  [class*="ControlPaneContainer"]:has(label[for^="image-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="alt-field"]),
+  [class*="ControlPaneContainer"]:has(label[for^="image-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="credit-field"]),
+  [class*="ControlPaneContainer"]:has(label[for^="home_count-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="name-field"]),
+  [class*="ControlPaneContainer"]:has(label[for^="home_count-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="short_name-field"]),
+  [class*="ControlPaneContainer"]:has(label[for^="home_count-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="home_count-field"]),
+  [class*="ControlPaneContainer"]:has(label[for^="home_count-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="per_page-field"]),
+  [class*="ControlPaneContainer"]:has(label[for^="home_count-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="google_verification-field"]),
+  [class*="ControlPaneContainer"]:has(label[for^="home_count-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="bing_verification-field"]) { grid-column: auto; }
+  }
+  [class*="ControlPaneContainer"]:has(label[for^="image-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="description-field"])::before,
+  [class*="ControlPaneContainer"]:has(label[for^="image-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="featured-field"])::before,
+  [class*="ControlPaneContainer"]:has(label[for^="image-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="show_location-field"])::before,
+  [class*="ControlPaneContainer"]:has(label[for^="image-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="camera_info-field"])::before,
+  [class*="ControlPaneContainer"]:has(label[for^="home_count-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="url-field"])::before,
+  [class*="ControlPaneContainer"]:has(label[for^="home_count-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="social-field"])::before,
+  [class*="ControlPaneContainer"]:has(label[for^="home_count-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="analytics_cloudflare-field"])::before,
+  [class*="ControlPaneContainer"]:has(label[for^="home_count-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="custom_domain-field"])::before {
+    display: block; grid-column: 1 / -1; margin: 20px 0 16px; padding-top: 22px; border-top: 1px solid var(--line);
+    font-size: 17px; font-weight: 500; letter-spacing: -.01em; color: var(--text);
+  }
+  [class*="ControlPaneContainer"]:has(label[for^="image-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="description-field"])::before { content: "Details"; }
+  [class*="ControlPaneContainer"]:has(label[for^="image-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="featured-field"])::before { content: "Publishing"; }
+  [class*="ControlPaneContainer"]:has(label[for^="image-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="show_location-field"])::before { content: "Shown on the photo page"; }
+  [class*="ControlPaneContainer"]:has(label[for^="image-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="camera_info-field"])::before { content: "More options"; }
+  [class*="ControlPaneContainer"]:has(label[for^="home_count-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="url-field"])::before { content: "Site"; }
+  [class*="ControlPaneContainer"]:has(label[for^="home_count-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="social-field"])::before { content: "Social networks"; }
+  [class*="ControlPaneContainer"]:has(label[for^="home_count-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="analytics_cloudflare-field"])::before { content: "Statistics"; }
+  [class*="ControlPaneContainer"]:has(label[for^="home_count-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="custom_domain-field"])::before { content: "Domain and search engines"; }
+  /* most fields are optional, so only the required ones are marked */
+  [class*="FieldLabel"] > span { display: none; }
+  [class*="ControlTopbar"] > [class*="FieldLabel"]:not(:has(> span))::after { content: " *"; color: var(--danger); position: static !important; display: inline !important; background: none !important; }
+  [class*="FieldLabel"]::before, [class*="FieldLabel"]:has(> span)::after { display: none !important; }
+  /* folded groups: one bar with the name in it, the whole bar opens and closes it */
+  [class*="ControlContainer"][aria-label="object field"] { position: relative; padding-block: 5px; }
+  [class*="ControlContainer"][aria-label="object field"] > [class*="ControlTopbar"] { position: absolute; z-index: 1; pointer-events: none; margin: 0; padding: 0; height: 44px; display: flex; align-items: center; inset-inline-start: 42px; }
+  [class*="ControlContainer"][aria-label="object field"] > [class*="ControlTopbar"] [class*="FieldLabel"] { padding: 0 !important; }
+  [class*="ControlContainer"][aria-label="object field"] [class*="TopBarContainer"] { position: relative; height: 44px; box-sizing: border-box; background: var(--card) !important; }
+  [class*="ControlContainer"][aria-label="object field"] [class*="TopBarContainer"], [class*="ControlContainer"][aria-label="object field"] [class*="ExpandButtonContainer"] { font-size: 0 !important; }
+  [class*="ControlContainer"][aria-label="object field"] [class*="ExpandButton-"] { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0 14px !important; display: flex; align-items: center; justify-content: flex-start; }
+  [class*="ControlContainer"][aria-label="object field"] [class*="ExpandButton-"] svg { width: 14px; }
+  [class*="ControlContainer"][aria-label="object field"] > div:has([aria-label="Collapse"]) > [class*="TopBarContainer"] + div {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0 16px; padding: 10px 2px 8px !important;
+  }
+  [class*="ControlContainer"][aria-label="object field"]:has([aria-label="Expand"]) > [class*="ControlHint"] { display: none; }
   [class*="NoPreviewContainer"] { background: var(--card); border-radius: var(--r); }
 
   /* photos of a category (shown under the category form) */
-  #cat-photos { padding: 20px 2px; color: var(--text); }
-  #cat-photos h3 { margin: 0 0 4px; font-size: 13.5px; }
+  #cat-photos { margin-top: 22px; padding: 22px 0; border-top: 1px solid var(--line); color: var(--text); }
+  #cat-photos h3 { margin: 0 0 4px; font-size: 17px; font-weight: 500; }
   #cat-photos .cp-note { margin: 0 0 12px; color: var(--muted); font-size: 12.5px; line-height: 1.6; }
   #cat-photos .cp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 14px 12px; }
   #cat-photos .cp-item { display: block; text-decoration: none; color: var(--text); font-size: 13px; font-weight: 500; }
@@ -186,7 +241,7 @@
     [class*="GridCardLink"] [class*="StyledImage"] { height: 120px !important; }
     [class*="AppHeaderSiteLink"], [class*="AppHeaderTestRepoIndicator"], [class*="BackCollection"], [class*="ToolbarSectionMeta"] { display: none !important; }
     [class*="ToolbarSectionBackLink"] { padding-inline: 12px; border-inline-end: 0 !important; }
-    [class*="ControlPaneContainer"] { padding-inline: 16px; }
+    [class*="ControlPaneContainer"] { padding-inline: 16px !important; }
     /* 16px stops iPhones from zooming in when a field is tapped */
     #nc-root input[type="text"], #nc-root input:not([type]), #nc-root textarea { font-size: 16px !important; }
   }
@@ -245,6 +300,18 @@
     var a = id(e.oldURL), b = id(e.newURL);
     if (a && b && a !== b) location.reload();
   });
+
+  // After the first save of a new entry Decap moves from /new to its page and asks "leave this page?", although everything
+  // is saved. That move does not come from a click or key (window.event is empty), so only that question is skipped.
+  var askUser = window.confirm, published = false;
+  document.addEventListener('click', function (ev) {
+    var it = ev.target.closest && ev.target.closest('[role="menuitem"]');
+    if (it && /^Publish/.test(it.textContent)) published = true;
+  }, true);
+  window.confirm = function (msg) {
+    if (published && !window.event && /\/new$/.test(location.hash) && /leave this page/.test(msg)) { published = false; return true; }
+    return askUser.call(window, msg);
+  };
 
   // Category page: the right-hand side lists the photos of this category (click one to open and edit it)
   var photoCache = null;
@@ -306,7 +373,8 @@
     var key = decodeURIComponent(m[1]);
     if (old && old.getAttribute('data-slug') === key) return;
     if (old) old.remove();
-    var pane = document.querySelector('[class*="ControlPaneContainer"] > div');
+    var pane = document.querySelector('label[for^="title-field"]');
+    pane = pane && pane.closest('[class*="ControlContainer"]').parentElement;
     if (!pane) return;
     var box = document.createElement('div');
     box.id = 'cat-photos'; box.setAttribute('data-slug', key);

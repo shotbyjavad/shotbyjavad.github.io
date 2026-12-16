@@ -43,50 +43,53 @@ collections:
       - label: "Category"
         field: category
     view_filters:
-      - {label: "Animal", field: category, pattern: "^animal$"}
-      - {label: "Architecture", field: category, pattern: "^architecture$"}
-      - {label: "Cities", field: category, pattern: "^city$"}
-      - {label: "Nature", field: category, pattern: "^nature$"}
-      - {label: "Night Sky", field: category, pattern: "^night-sky$"}
+      - {"label": "Animal", "field": "category", "pattern": "^animal$"}
+      - {"label": "Architecture", "field": "category", "pattern": "^architecture$"}
+      - {"label": "Cities", "field": "category", "pattern": "^city$"}
+      - {"label": "Nature", "field": "category", "pattern": "^nature$"}
+      - {"label": "Night Sky", "field": "category", "pattern": "^night-sky$"}
       - {label: "Hidden photos", field: hidden, pattern: true}
       - {label: "Featured photos", field: featured, pattern: true}
     fields:
+      # The order matters: admin/index.html puts a section heading above description, featured, show_location and camera_info.
       - {label: "Image", name: image, widget: image, choose_url: false, hint: "Pick the original file. The site makes the small versions itself."}
       - {label: "Title", name: title, widget: string}
       - {label: "Category", name: category, widget: relation, collection: categories, search_fields: [title], value_field: "{{slug}}", display_fields: [title]}
-      - {label: "Also in (other categories)", name: also_in, widget: relation, collection: categories, search_fields: [title], value_field: "{{slug}}", display_fields: [title], multiple: true, required: false, hint: "The photo is shown in these categories too."}
+      - {label: "Also show in", name: also_in, widget: relation, collection: categories, search_fields: [title], value_field: "{{slug}}", display_fields: [title], multiple: true, required: false}
+      # --- Details
+      - {label: "Description", name: description, widget: text, required: false, hint: "Blank line = new paragraph. For a link: the text in square brackets, then the address in round brackets."}
       - {label: "Location", name: location, widget: string, required: false, hint: "For example: Isfahan, Iran"}
+      - {label: "Date", name: date, widget: datetime, format: "YYYY-MM-DD HH:mm:ss", date_format: "YYYY-MM-DD", time_format: "HH:mm", required: false, hint: "Empty = the date stored in the photo."}
       - {label: "Tags", name: tags, widget: list, required: false, hint: "Separate them with commas: mosque, night, travel"}
-      - {label: "Description", name: description, widget: text, required: false, hint: "Blank line = new paragraph. For a link, write its text in square brackets and then, with no space, the address in round brackets."}
-      - {label: "Date", name: date, widget: datetime, format: "YYYY-MM-DD HH:mm:ss", date_format: "YYYY-MM-DD", time_format: "HH:mm", required: false, hint: "Empty = the date stored in the photo (EXIF)."}
-      - {label: "Featured (show on the home page)", name: featured, widget: boolean, required: false, default: false}
-      - {label: "Post to Telegram", name: telegram, widget: boolean, required: false, default: false, hint: "Tick it and Save: the photo is posted to your Telegram channel once, a minute or two after the site updates. Unticking later does not delete the post."}
-      - {label: "Telegram: include the website link", name: telegram_link, widget: boolean, required: false, default: true, hint: "Adds a 'See at website' link under the caption."}
-      - {label: "Hidden", name: hidden, widget: boolean, required: false, default: false, hint: "The page exists but is not listed, not searchable and not in the sitemap."}
-      - {label: "URL name (slug)", name: slug, widget: string, required: false, hint: "English letters and dashes. Empty = made from the file name. Do not change it after publishing."}
-      - {label: "Alt text (image description)", name: alt, widget: string, required: false}
-      - {label: "Show location", name: show_location, widget: boolean, required: false, default: true}
-      - {label: "Show date", name: show_date, widget: boolean, required: false, default: true}
-      - {label: "Show camera info box", name: show_exif, widget: boolean, required: false, default: true}
-      - label: "Camera info (manual)"
+      # --- Publishing
+      - {label: "Featured", name: featured, widget: boolean, required: false, default: false, hint: "Show at the top of the home page."}
+      - {label: "Hidden", name: hidden, widget: boolean, required: false, default: false, hint: "The page exists but is not listed and not searchable."}
+      - {label: "Post to Telegram", name: telegram, widget: boolean, required: false, default: false, hint: "Posted once, a minute or two after Save. Unticking later does not delete the post."}
+      - {label: "Website link in the Telegram post", name: telegram_link, widget: boolean, required: false, default: true}
+      # --- Shown on the photo page
+      - {label: "Location", name: show_location, widget: boolean, required: false, default: true}
+      - {label: "Date", name: show_date, widget: boolean, required: false, default: true}
+      - {label: "Camera info", name: show_exif, widget: boolean, required: false, default: true}
+      # --- More options
+      - label: "Camera info by hand"
         name: camera_info
         widget: object
         collapsed: true
         required: false
-        hint: "Only needed when the file has no EXIF. Anything written here replaces the EXIF."
+        hint: "Only needed when the file has no camera data. Anything written here replaces it."
         fields:
           - {label: Camera, name: camera, widget: string, required: false}
           - {label: Lens, name: lens, widget: string, required: false}
-          - {label: "Focal length", name: focal, widget: string, required: false, hint: "35mm"}
-          - {label: Aperture, name: aperture, widget: string, required: false, hint: "f/2.8"}
-          - {label: Shutter, name: shutter, widget: string, required: false, hint: "1/250s"}
-          - {label: ISO, name: iso, widget: string, required: false, hint: "ISO 400"}
-      - label: "Links to this photo elsewhere (View on)"
+          - {label: "Focal length (35mm)", name: focal, widget: string, required: false}
+          - {label: "Aperture (f/2.8)", name: aperture, widget: string, required: false}
+          - {label: "Shutter (1/250s)", name: shutter, widget: string, required: false}
+          - {label: "ISO (ISO 400)", name: iso, widget: string, required: false}
+      - label: "Links to this photo on other sites"
         name: links
         widget: object
         collapsed: true
         required: false
-        hint: "Full address of the post/page of this same photo."
+        hint: "Full address of the post of this same photo."
         fields:
           - {label: Instagram, name: instagram, widget: string, required: false}
           - {label: X, name: x, widget: string, required: false}
@@ -100,9 +103,10 @@ collections:
           - {label: Facebook, name: facebook, widget: string, required: false}
           - {label: TikTok, name: tiktok, widget: string, required: false}
           - {label: YouTube, name: youtube, widget: string, required: false}
-      - {label: "Related photos", name: related, widget: relation, collection: photos, search_fields: [title], value_field: "{{slug}}", display_fields: [title], multiple: true, required: false, hint: "Empty = automatic, based on tags and location."}
+      - {label: "Related photos", name: related, widget: relation, collection: photos, search_fields: [title], value_field: "{{slug}}", display_fields: [title], multiple: true, required: false, hint: "Empty = chosen automatically."}
+      - {label: "Image description (for Google)", name: alt, widget: string, required: false}
       - {label: "Credit", name: credit, widget: string, required: false}
-      - {label: "License", name: license, widget: string, required: false, hint: "For example: CC BY 4.0"}
+      - {label: "Page address", name: slug, widget: string, required: false, hint: "English letters and dashes. Empty = made from the title. Do not change it after publishing."}
 
   # -------------------------------------------------------------- categories
   - name: categories
