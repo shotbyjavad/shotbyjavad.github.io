@@ -10,6 +10,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Vazirmatn:wght@400;500;700&display=swap" rel="stylesheet">
 <script>
   try { if (!localStorage.getItem('decap-cms.entries.viewStyle')) localStorage.setItem('decap-cms.entries.viewStyle', 'VIEW_STYLE_GRID'); } catch (e) {}
+  // Phone: start with the form only; the half-screen preview leaves no room to type (the eye button brings it back).
+  try { if (window.innerWidth < 800 && localStorage.getItem('cms.right-pane') === null) localStorage.setItem('cms.right-pane', 'none'); } catch (e) {}
   // Light / dark: follows the device, and the round button (bottom corner) overrides it.
   (function () {
     var saved = null;
@@ -23,131 +25,195 @@
   })();
 </script>
 <style>
+  /* Same look as the public site: near-white page, black accent, thin lines, no heavy shadows.
+     Decap has no theming: the selectors below match parts of its class names. Re-check them when the pinned
+     Decap version (script at the bottom) changes. */
   :root {
-    --bg: #eef1f7; --card: #ffffff; --soft: #f6f8fc; --line: #e1e5ee; --text: #1b2230; --muted: #667085;
-    --accent: #2f6fed; --accent-soft: #e8f0ff;
-    --shadow: 0 1px 2px rgba(16,24,40,.05), 0 8px 24px rgba(16,24,40,.06); --r: 16px;
+    --bg: #fafafa; --card: #ffffff; --soft: #f5f5f5; --line: #e6e6e6; --text: #161616; --muted: #6f6f6f;
+    --accent: #161616; --accent-soft: #efefef; --danger: #b42318; --r: 10px;
   }
   html, body { background: var(--bg); }
   #nc-root { min-height: 100vh; background: var(--bg); color: var(--text); }
-  #nc-root, #nc-root input, #nc-root textarea, #nc-root button, #nc-root select {
+  #nc-root, #nc-root input, #nc-root textarea, #nc-root button, #nc-root select, #nc-root h1, #nc-root h2 {
     font-family: "Inter", "Vazirmatn", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
   }
+  #nc-root :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   /* Persian and English text both look right: each field takes the direction of its first letter */
   input[type="text"], input:not([type]), textarea, [contenteditable] { unicode-bidi: plaintext; text-align: start; }
   textarea { line-height: 1.7; }
 
   /* ================= top bar ================= */
   [class*="AppHeader-css"] { background: var(--card) !important; border-bottom: 1px solid var(--line); box-shadow: none !important; }
-  [class*="AppHeaderContent"] { max-width: 1280px; margin: 0 auto; }
-  [class*="AppHeaderNavLink"] { border-radius: 999px !important; padding: 8px 18px !important; font-weight: 600; margin: 8px 4px; }
-  [class*="AppHeaderNavLink"][class*="buttonActive"] { background: var(--accent-soft) !important; color: var(--accent) !important; }
-  [class*="AppHeaderQuickNewButton"] { background: var(--accent) !important; color: #fff !important; border-radius: 999px !important; font-weight: 600; padding-inline: 18px; }
-  [class*="AppHeaderSiteLink"], [class*="AppHeaderTestRepoIndicator"] { color: var(--muted); font-size: 13px; }
+  [class*="AppHeaderContent"] { max-width: 1320px; margin: 0 auto; }
+  [class*="AppHeaderContent"]::before {
+    content: ""; flex: none; align-self: center; width: 124px; height: 30px; margin-inline: 24px 10px;
+    background: url(/assets/logo.png) left center / contain no-repeat;
+  }
+  [class*="AppHeaderContent"] > nav { margin-inline-end: auto; }
+  [class*="AppHeaderButton"] { color: var(--muted) !important; font-weight: 500; }
+  [class*="AppHeaderButton"].header-link-active, [class*="AppHeaderButton"]:hover { color: var(--text) !important; background: transparent !important; }
+  [class*="AppHeaderButton"] [class*="IconWrapper"] { color: inherit !important; }
+  [class*="AppHeaderQuickNewButton"] { display: none !important; } /* same thing as the "+ Photo" button */
+  [class*="AppHeaderSiteLink"], [class*="AppHeaderTestRepoIndicator"] { color: var(--muted) !important; font-size: 13px; }
+
+  /* ================= buttons ================= */
+  [class*="CollectionTopNewButton"], [class*="PublishButton"], [class*="StyledAuthenticationPage"] button {
+    background: var(--accent) !important; color: #fff !important; border-radius: 999px !important; font-weight: 600; padding-inline: 20px; box-shadow: none !important;
+  }
+  [class*="publishedButton"], [class*="PublishedToolbarButton"] { background: var(--accent-soft) !important; color: var(--text) !important; border-radius: 999px !important; }
+  [class*="DeleteButton"] { background: transparent !important; color: var(--danger) !important; border-radius: 999px !important; }
+  [class*="DeleteButton"]:hover { background: #fdecea !important; }
+  [class*="FileWidgetButton"], [class*="AddButton"], [class*="button-widget"] {
+    background: var(--accent-soft) !important; color: var(--text) !important; border-radius: 999px !important; font-weight: 600; padding: 6px 14px !important; font-size: 12.5px !important;
+  }
+  [class*="FileWidgetButtonRemove"] { background: transparent !important; color: var(--danger) !important; }
 
   /* ================= collections page ================= */
-  [class*="CollectionContainer"] { max-width: 1280px; margin: 0 auto; padding: 24px 24px 60px; }
-  [class*="SidebarContainer"] { background: var(--card) !important; border: 1px solid var(--line); border-radius: var(--r) !important; box-shadow: var(--shadow) !important; padding: 8px 6px 12px; }
-  [class*="SidebarHeading"] { font-size: 13px !important; text-transform: uppercase; letter-spacing: .08em; color: var(--muted) !important; padding: 12px 14px 6px !important; }
-  [class*="SidebarNavLink"] { border-radius: 10px !important; margin: 2px 6px !important; padding: 9px 12px !important; border-inline-start: 0 !important; font-weight: 500; }
-  [class*="SidebarNavLink"].sidebar-active { background: var(--accent-soft) !important; color: var(--accent) !important; font-weight: 600; }
-  [class*="CollectionMain"] { padding-inline-start: 24px; }
-  [class*="CollectionTopContainer"] { background: var(--card) !important; border: 1px solid var(--line); border-radius: var(--r) !important; box-shadow: var(--shadow) !important; padding: 8px 12px; }
-  [class*="CollectionTopHeading"] { font-size: 26px !important; font-weight: 700; color: var(--text) !important; }
-  [class*="CollectionTopNewButton"] { background: var(--accent) !important; color: #fff !important; border-radius: 999px !important; font-weight: 600; padding-inline: 20px; }
-  [class*="CollectionControlsContainer"] { color: var(--muted); margin: 14px 4px 10px; }
-
-  /* photo grid */
-  [class*="CardsGrid"] { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 18px; padding: 0; margin: 8px 0 0; }
-  [class*="GridCard-"] {
-    width: auto !important; margin: 0 !important; border-radius: var(--r) !important; overflow: hidden; background: var(--card) !important;
-    border: 1px solid var(--line); box-shadow: var(--shadow) !important; transition: transform .15s ease, box-shadow .15s ease;
-  }
-  [class*="GridCard-"]:hover { transform: translateY(-3px); box-shadow: 0 2px 4px rgba(16,24,40,.06), 0 16px 32px rgba(16,24,40,.12) !important; }
-  [class*="StyledImage"] { height: 170px !important; background-size: cover !important; background-position: center !important; }
-  [class*="CardBody"] { padding: 12px 14px 14px !important; }
-  [class*="CardHeading"] { font-size: 15px !important; font-weight: 600; color: var(--text) !important; line-height: 1.5; }
-  /* list view */
-  [class*="CardsGrid"]:has([class*="ListCard-"]) { display: block !important; }
-  [class*="ListCard-"] { width: auto !important; overflow: hidden; background: var(--card) !important; border: 1px solid var(--line); border-radius: 12px !important; box-shadow: none !important; margin-bottom: 8px !important; }
+  [class*="CollectionContainer"] { max-width: 1320px; margin: 0 auto; padding: 24px 24px 60px; }
+  [class*="SidebarContainer"] { background: transparent !important; box-shadow: none !important; padding: 0; width: 210px; }
+  [class*="SidebarHeading"] { display: none; }
+  [class*="SearchContainer"] { margin: 0 0 12px !important; }
+  #nc-root [class*="SearchContainer"] input[class*="SearchInput"] { padding-inline-start: 38px !important; border-radius: 999px !important; height: 40px; }
+  [class*="SearchContainer"] [class*="IconWrapper"] { inset-inline-start: 12px !important; color: var(--muted); z-index: 1; }
+  [class*="SearchContainer"] svg { width: 16px; }
+  [class*="SidebarNavList"] { margin: 0 !important; }
+  [class*="SidebarNavLink"] { border-radius: 8px !important; margin: 2px 0 !important; padding: 9px 12px !important; border-inline-start: 0 !important; font-weight: 500; color: var(--muted) !important; }
+  [class*="SidebarNavLink"].sidebar-active, [class*="SidebarNavLink"]:hover { background: var(--accent-soft) !important; color: var(--text) !important; }
+  [class*="SidebarNavLink"].sidebar-active { font-weight: 600; }
+  [class*="SidebarNavLink"] [class*="IconWrapper"] { display: none; }
+  [class*="CollectionMain"] { padding-inline-start: 250px; }
+  [class*="CollectionTopContainer"] { background: transparent !important; box-shadow: none !important; width: auto !important; padding: 0 !important; margin: 0 0 8px !important; }
+  [class*="CollectionTopHeading"] { font-size: 34px !important; font-weight: 300 !important; letter-spacing: -.03em; color: var(--text) !important; line-height: 1.2 !important; }
+  [class*="CollectionControlsContainer"] { width: auto !important; color: var(--muted); margin: 0 0 14px !important; flex-direction: row !important; align-items: center; }
+  [class*="CollectionControlsContainer"] [class*="ControlButton"] { color: var(--muted) !important; }
+  [class*="ViewControlsSection"] { order: 9; margin-inline-start: auto; }
   [class*="NoEntriesMessage"] { color: var(--muted); }
+
+  /* photo grid: picture first, title under it */
+  [class*="CardsGrid"] { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 20px 16px; padding: 0; margin: 0 !important; }
+  [class*="GridCard-"] { width: auto !important; height: auto !important; margin: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; }
+  [class*="GridCardLink"] { display: flex !important; flex-direction: column-reverse; justify-content: flex-end; height: auto !important; background: transparent !important; }
+  [class*="GridCardLink"] [class*="StyledImage"] { height: 170px !important; border-radius: 4px; background-size: cover !important; background-position: center !important; transition: opacity .15s; }
+  [class*="GridCardLink"]:hover [class*="StyledImage"] { opacity: .85; }
+  [class*="CardBody"] { padding: 10px 2px 0 !important; height: auto !important; }
+  [class*="CardBody"]::after { display: none !important; }
+  [class*="CardHeading"] { font-size: 14px !important; font-weight: 500 !important; color: var(--text) !important; line-height: 1.5 !important; margin: 0 !important; }
+  /* list view and categories (no pictures) */
+  [class*="CardsGrid"]:has([class*="ListCard-"]) { display: block !important; }
+  [class*="ListCard-"] { width: auto !important; overflow: hidden; background: var(--card) !important; border: 1px solid var(--line); border-radius: 8px !important; box-shadow: none !important; margin: 0 0 8px !important; }
+  [class*="GridCardLink"]:not(:has([class*="StyledImage"])) { border: 1px solid var(--line); border-radius: 8px; background: var(--card) !important; }
+  [class*="GridCardLink"]:not(:has([class*="StyledImage"])) [class*="CardBody"] { padding: 18px !important; }
 
   /* ================= editor ================= */
   [class*="EditorContainer"], [class*="ToolbarContainer"], [class*="AppMainContainer"] { min-width: 0 !important; }
   [class*="ToolbarContainer"] { background: var(--card) !important; border-bottom: 1px solid var(--line); box-shadow: none !important; }
-  [class*="PublishButton"], [class*="StyledDropdownButton"][class*="PublishButton"] {
-    background: var(--accent) !important; color: #fff !important; border-radius: 999px !important; font-weight: 600; padding-inline: 20px;
-  }
-  [class*="BackStatus"] { border-radius: 999px; }
   [class*="ControlPaneContainer"] { background: var(--bg) !important; }
-  [class*="ControlPaneContainer"] > div { max-width: 780px; margin-inline: auto; }
-  [class*="ControlContainer"] {
-    background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px 14px; margin-bottom: 14px; box-shadow: var(--shadow);
-  }
-  [class*="ControlContainer"] [class*="ControlContainer"] { background: transparent; border: 0; box-shadow: none; padding: 0; margin-bottom: 12px; }
+  [class*="ControlPaneContainer"] > div { max-width: 720px; margin-inline: auto; }
+  [class*="ControlContainer"] { background: transparent; border: 0; border-bottom: 1px solid var(--line); padding: 18px 2px; margin: 0; }
+  [class*="ControlContainer"] [class*="ControlContainer"] { padding: 12px 0; }
+  [class*="ControlContainer"] [class*="ControlContainer"]:last-child { border-bottom: 0; }
   [class*="FieldLabel"] {
-    background: transparent !important; color: var(--muted) !important; padding: 0 0 6px !important;
-    font-size: 13px; font-weight: 600; text-transform: none; letter-spacing: 0; border-radius: 0 !important;
+    background: transparent !important; color: var(--text) !important; padding: 0 0 8px !important;
+    font-size: 13.5px !important; font-weight: 600; text-transform: none !important; letter-spacing: 0; border-radius: 0 !important;
   }
-  [class*="ControlHint"] { color: var(--muted); font-size: 12.5px; line-height: 1.7; }
-  #nc-root input[type="text"], #nc-root input[type="number"], #nc-root input:not([type]), #nc-root textarea, [class*="-control"] {
-    background: var(--soft); color: var(--text); border: 1px solid var(--line) !important; border-radius: 12px !important;
-    box-shadow: none; padding-inline: 14px; transition: border-color .15s, box-shadow .15s;
+  [class*="FieldLabel"] span { color: var(--muted); font-weight: 400; }
+  [class*="ControlHint"] { color: var(--muted) !important; font-size: 12.5px !important; line-height: 1.6; padding: 6px 0 0 !important; margin: 0 !important; }
+  /* Decap draws a thick frame around every widget: remove it and keep one thin line on the input itself */
+  [class*="ControlContainer"] > div:not([class*="ControlTopbar"]), [class*="ControlContainer"] > span > div, [class$="-container"], [class*="-container "] {
+    border: 0 !important; padding: 0 !important; background: transparent !important; border-radius: 0 !important; min-height: 0 !important;
   }
-  #nc-root input:focus, #nc-root textarea:focus, [class*="-control"]:focus-within {
-    border-color: var(--accent) !important; box-shadow: 0 0 0 3px var(--accent-soft) !important; outline: none; background: var(--card);
+  #nc-root input[type="text"], #nc-root input[type="number"], #nc-root input[type="datetime-local"], #nc-root input:not([type]), #nc-root textarea, [class*="-control"] {
+    background: var(--card) !important; color: var(--text); border: 1px solid #d9d9d9 !important; border-radius: 8px !important;
+    box-shadow: none !important; padding: 10px 12px !important; font-size: 14.5px !important; min-height: 44px;
   }
-  [class*="FileWidgetButton"], [class*="AddButton"], [class*="button-widget"] {
-    background: var(--accent-soft) !important; color: var(--accent) !important; border-radius: 999px !important; font-weight: 600;
+  #nc-root [class*="-control"] { padding: 0 4px !important; }
+  #nc-root [class*="-control"] input { border: 0 !important; padding: 0 !important; min-height: 0; background: transparent !important; outline: 0; }
+  #nc-root input:focus, #nc-root textarea:focus, [class*="-control"]:focus-within { border-color: var(--accent) !important; outline: 1px solid var(--accent) !important; outline-offset: 0 !important; }
+  #nc-root [class*="-control"] input:focus { outline: 0 !important; }
+  /* on/off fields: one row, switch on the right */
+  [class*="ControlContainer"]:has(> div > [role="switch"]), [class*="ControlContainer"]:has(> div > div > [role="switch"]) {
+    display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 20px; padding-block: 13px;
   }
-  [class*="ButtonRound"] { background: var(--card); border: 1px solid var(--line); box-shadow: none; }
+  [class*="ControlContainer"]:has(> div > [role="switch"]) [class*="FieldLabel"], [class*="ControlContainer"]:has(> div > div > [role="switch"]) [class*="FieldLabel"] { padding: 0 !important; }
+  [class*="ControlContainer"]:has([role="switch"]) > [class*="ControlHint"] { grid-column: 1 / -1; padding-inline-end: 70px !important; }
+  /* picture field */
+  [class*="ControlContainer"] [class*="ImageWrapper"] { width: 220px; height: 148px; border-radius: 4px; box-shadow: none; }
+  [class*="ControlContainer"] [class*="ImageWrapper"] img { width: 100%; height: 100%; object-fit: cover; }
+  [class*="FileWidgetButton"] { display: inline-flex !important; margin: 0 6px 0 0 !important; }
+  /* folded groups (camera info, links, social profiles) */
+  [class*="TopBarContainer"] { background: var(--soft) !important; border: 1px solid var(--line); border-radius: 8px !important; padding: 4px 10px !important; margin: 0 !important; }
+  [class*="TopBarContainer"] + div { padding-inline-start: 14px !important; }
   [class*="NoPreviewContainer"] { background: var(--card); border-radius: var(--r); }
 
   /* photos of a category (shown under the category form) */
-  #cat-photos { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; box-shadow: var(--shadow); color: var(--text); }
-  #cat-photos h3 { margin: 0 0 4px; font-size: 14px; }
-  #cat-photos .cp-note { margin: 0 0 12px; color: var(--muted); font-size: 12.5px; line-height: 1.7; }
-  #cat-photos .cp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; }
+  #cat-photos { padding: 20px 2px; color: var(--text); }
+  #cat-photos h3 { margin: 0 0 4px; font-size: 13.5px; }
+  #cat-photos .cp-note { margin: 0 0 12px; color: var(--muted); font-size: 12.5px; line-height: 1.6; }
+  #cat-photos .cp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 14px 12px; }
   #cat-photos .cp-item { display: block; text-decoration: none; color: var(--text); font-size: 13px; font-weight: 500; }
-  #cat-photos .cp-item img, #cat-photos .cp-none { width: 100%; height: 100px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); background: var(--soft); display: block; }
+  #cat-photos .cp-item:hover img { opacity: .85; }
+  #cat-photos .cp-item img, #cat-photos .cp-none { width: 100%; height: 96px; object-fit: cover; border-radius: 4px; background: var(--accent-soft); display: block; }
   #cat-photos .cp-item span { display: block; margin-top: 6px; line-height: 1.4; }
 
   /* ================= login page ================= */
-  [class*="StyledAuthenticationPage"] { background: linear-gradient(135deg, #e9f0ff 0%, #f4eefc 100%) !important; }
-  [class*="StyledAuthenticationPage"] button { background: var(--accent) !important; color: #fff !important; border-radius: 999px !important; font-weight: 600; padding: 10px 26px !important; }
+  [class*="StyledAuthenticationPage"] { background: var(--bg) !important; }
+  [class*="StyledAuthenticationPage"] button { padding: 10px 26px !important; }
 
   /* ================= phone ================= */
   @media (max-width: 800px) {
-    [class*="CollectionContainer"] { padding: 12px 12px 40px; flex-direction: column; }
-    [class*="CollectionMain"] { padding-inline-start: 0; padding-top: 12px; }
-    [class*="CardsGrid"] { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
-    [class*="StyledImage"] { height: 120px !important; }
-    [class*="AppHeaderSiteLink"], [class*="ToolbarSectionMeta"] [class*="SettingsWrapper"], [class*="BackCollection"] { display: none; }
-    [class*="ToolbarSectionBackLink"] { padding-inline: 12px; }
-    [class*="ControlPaneContainer"] { padding-inline: 12px; }
-    [class*="ControlContainer"] { padding: 14px; }
+    [class*="AppHeaderContent"] { flex-flow: row nowrap !important; align-items: center; height: 56px; min-height: 0 !important; padding: 0 !important; }
+    [class*="AppHeaderContent"]::before { width: 92px; margin-inline: 14px 0; order: -1; }
+    [class*="AppHeaderContent"] > nav { order: 0; }
+    [class*="AppHeaderActions"] { order: 1; width: auto !important; margin: 0 !important; }
+    [class*="ToolbarSectionMain"] { padding-inline: 4px !important; }
+    [class*="ToolbarSubSectionFirst"] > div { margin: 0 !important; }
+    [class*="ToolbarContainer"] [class*="StyledDropdownButton"], [class*="DeleteButton"] { padding-inline: 14px 26px !important; font-size: 13px !important; margin: 0 2px !important; }
+    [class*="DeleteButton"] { padding-inline: 8px !important; }
+    [class*="ToolbarSubSectionLast"] { display: none !important; }
+    [class*="BackStatus"] { font-size: 11px !important; max-width: 74px; line-height: 1.2; }
+    [class*="CollectionControlsContainer"] [class*="ControlButton"] { padding-inline: 0 16px !important; }
+    [class*="ViewControlsSection"] { display: none !important; }
+    [class*="AppHeaderButton"] { padding-inline: 10px !important; font-size: 14px !important; }
+    [class*="AppHeaderButton"] [class*="IconWrapper"] { display: none; }
+    [class*="CollectionContainer"] { padding: 16px 16px 60px; display: flex; flex-direction: column; }
+    [class*="SidebarContainer"] { position: static !important; width: 100%; }
+    [class*="SidebarNavList"] { display: flex; gap: 6px; overflow-x: auto; }
+    [class*="SidebarNavLink"] { white-space: nowrap; padding: 8px 14px !important; border-radius: 999px !important; }
+    [class*="CollectionMain"] { padding-inline-start: 0; padding-top: 20px; }
+    [class*="CollectionTopHeading"] { font-size: 28px !important; }
+    [class*="CollectionControlsContainer"] { flex-wrap: wrap; }
+    [class*="CardsGrid"] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+    [class*="GridCardLink"] [class*="StyledImage"] { height: 120px !important; }
+    [class*="AppHeaderSiteLink"], [class*="AppHeaderTestRepoIndicator"], [class*="BackCollection"], [class*="ToolbarSectionMeta"] { display: none !important; }
+    [class*="ToolbarSectionBackLink"] { padding-inline: 12px; border-inline-end: 0 !important; }
+    [class*="ControlPaneContainer"] { padding-inline: 16px; }
+    /* 16px stops iPhones from zooming in when a field is tapped */
+    #nc-root input[type="text"], #nc-root input:not([type]), #nc-root textarea { font-size: 16px !important; }
   }
 
   /* ================= light / dark button (bottom corner) ================= */
   #theme-toggle {
     position: fixed; inset-block-end: 16px; inset-inline-end: 16px; z-index: 9999;
-    width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--line); background: var(--card);
-    color: var(--text); font-size: 18px; line-height: 1; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,.18);
+    width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--card);
+    color: var(--text); font-size: 17px; line-height: 1; cursor: pointer;
   }
 
   /* ================= dark mode =================
      Decap has no theme variables, so the admin is inverted (and pictures flipped back). The page itself
      keeps a native dark background, and pop-up windows (media library) are inverted too. */
-  html.dk, html.dk body { background: #1e222a; }
+  html.dk, html.dk body { background: #111; }
   html.dk #nc-root, html.dk .ReactModal__Overlay { filter: invert(.93) hue-rotate(180deg); }
   html.dk #nc-root img, html.dk #nc-root video, html.dk #nc-root iframe,
   html.dk .ReactModal__Overlay img, html.dk .ReactModal__Overlay video,
-  html.dk [class*="StyledImage"] { filter: invert(1) hue-rotate(180deg); }
-  html.dk #theme-toggle { background: #262b36; color: #e8eaf0; border-color: #3a4152; }
+  html.dk div[class*="StyledImage"] { filter: invert(1) hue-rotate(180deg); }
+  html.dk #theme-toggle { background: #1e1e1e; color: #ededed; border-color: #333; }
 </style>
 </head>
 <body>
-<script src="https://unpkg.com/decap-cms@3.16.3/dist/decap-cms.js"></script>
+<!-- integrity: the browser refuses the file if it is not exactly this one (this page holds a GitHub login).
+     When changing the version, update the hash too: https://www.srihash.org -->
+<script src="https://unpkg.com/decap-cms@3.16.3/dist/decap-cms.js" crossorigin="anonymous"
+  integrity="sha384-A/Gdn928CNLufmnGWGs9RM4Q9o8bSNLeJERqBFrBjwzL7FRpoLT3MPF8Tl0+Wd2p"></script>
 <script>
   // Simple live preview for a photo (image + title + text)
   var PhotoPreview = createClass({
@@ -156,7 +222,7 @@
       try { src = String(this.props.getAsset(entry.getIn(['data', 'image']))); } catch (e) {}
       return h('div', { style: { fontFamily: 'system-ui, sans-serif', padding: '16px', maxWidth: '900px' } },
         src ? h('img', { src: src, style: { width: '100%', height: 'auto', borderRadius: '4px', display: 'block' } }) : null,
-        h('h1', { style: { margin: '16px 0 4px' } }, entry.getIn(['data', 'title']) || ''),
+        h('h1', { style: { margin: '16px 0 4px', fontWeight: 400, fontSize: '30px' } }, entry.getIn(['data', 'title']) || ''),
         h('p', { style: { color: '#666', margin: '0 0 12px' } },
           [entry.getIn(['data', 'location']), entry.getIn(['data', 'category'])].filter(Boolean).join(' · ')),
         h('p', { style: { whiteSpace: 'pre-wrap', lineHeight: 1.7 } }, entry.getIn(['data', 'description']) || ''));
@@ -164,8 +230,26 @@
   });
   CMS.registerPreviewTemplate('photos', PhotoPreview);
 
+  // Decap keeps the old form when the address jumps straight from one entry to another: the photo would open with the
+  // text of the category, and saving would overwrite it. So go through the photo list first (that closes the form).
+  function openPhoto(stem) {
+    location.hash = '#/collections/photos';
+    var n = 0, t = setInterval(function () {
+      if (!document.querySelector('[class*="ControlPaneContainer"]')) { clearInterval(t); location.hash = '#/collections/photos/entries/' + encodeURIComponent(stem); }
+      else if (++n > 20) clearInterval(t);  // "stay on this page" was chosen because of unsaved changes
+    }, 100);
+  }
+  // the same jump made any other way (typed address, back button): reload, so the form is always the right one
+  window.addEventListener('hashchange', function (e) {
+    var id = function (u) { var m = /#(\/collections\/[^\/]+\/entries\/[^?]+)/.exec(u); return m && decodeURIComponent(m[1]); };
+    var a = id(e.oldURL), b = id(e.newURL);
+    if (a && b && a !== b) location.reload();
+  });
+
   // Category page: the right-hand side lists the photos of this category (click one to open and edit it)
   var photoCache = null;
+  // same rule as slugify() in build.py: search.json lists photos by this name
+  function slugify(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
   function loadPhotos() {
     if (photoCache) return photoCache;
     var tok = '';
@@ -179,7 +263,8 @@
             var g = function (k) { var m = new RegExp('^' + k + ':\\s*(.*)$', 'm').exec(t); return m ? m[1].trim().replace(/^["\']|["\']$/g, '') : ''; };
             var also = []; var am = /^also_in:\s*\n((?:\s*-\s*.*\n?)+)/m.exec(t);
             if (am) am[1].split('\n').forEach(function (l) { var x = /-\s*(.+)/.exec(l); if (x) also.push(x[1].trim()); });
-            return { stem: f.name.replace(/\.ya?ml$/, ''), title: g('title'), category: g('category'), also: also, hidden: g('hidden') === 'true' };
+            var stem = f.name.replace(/\.ya?ml$/, '');
+            return { stem: stem, slug: slugify(g('slug') || stem), title: g('title'), category: g('category'), also: also, hidden: g('hidden') === 'true' };
           });
       }));
     }).catch(function () { photoCache = null; return []; });
@@ -192,12 +277,12 @@
       var key = this.props.entry.get('slug');
       var list = (this.state.photos || []).filter(function (p) { return p.category === key || p.also.indexOf(key) !== -1; });
       return h('div', { style: { fontFamily: 'system-ui, sans-serif', padding: '20px' } },
-        h('h2', { style: { margin: '0 0 4px' } }, this.props.entry.getIn(['data', 'title']) || key),
+        h('h2', { style: { margin: '0 0 4px', fontWeight: 400, fontSize: '30px' } }, this.props.entry.getIn(['data', 'title']) || key),
         h('p', { style: { color: '#666', margin: '0 0 16px' } },
           this.state.photos === null ? 'Loading photos…' : list.length + ' photo' + (list.length === 1 ? '' : 's') + ' in this category'),
         h('ul', { style: { listStyle: 'none', padding: 0, margin: 0 } }, list.map(function (p) {
           return h('li', { key: p.stem, style: { padding: '10px 0', borderBottom: '1px solid #ddd' } },
-            h('a', { href: '#/collections/photos/entries/' + p.stem, target: '_top', style: { color: '#2f6fed', fontWeight: 600, textDecoration: 'none' } }, p.title || p.stem),
+            h('a', { href: '#/collections/photos/entries/' + p.stem, target: '_top', onClick: function (ev) { ev.preventDefault(); openPhoto(p.stem); }, style: { color: '#161616', fontWeight: 600 } }, p.title || p.stem),
             p.category !== key ? h('span', { style: { color: '#888' } }, '  (also in)') : null,
             p.hidden ? h('span', { style: { color: '#888' } }, '  (hidden)') : null);
         })),
@@ -233,7 +318,8 @@
       var grid = box.querySelector('.cp-grid');
       list.forEach(function (p) {
         var a = document.createElement('a'); a.href = '#/collections/photos/entries/' + p.stem; a.className = 'cp-item';
-        var t = r[1][p.stem];
+        a.onclick = function (ev) { ev.preventDefault(); openPhoto(p.stem); };
+        var t = r[1][p.slug];
         if (t) { var i = document.createElement('img'); i.src = '/' + t; i.alt = ''; a.appendChild(i); }
         else { var d = document.createElement('div'); d.className = 'cp-none'; a.appendChild(d); }
         var s = document.createElement('span');
