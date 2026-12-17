@@ -141,8 +141,8 @@ collections:
           - {label: "Contact email", name: contact_email, widget: string, required: false, hint: "Your public contact address. Change it here any time. It is never written as plain text on the site, so spam bots cannot read it."}
           - {label: "Bio (About page)", name: bio, widget: text, required: false}
           - {label: "Site URL", name: url, widget: string, required: false}
-          - {label: "Photos on the home page", name: home_count, widget: number, value_type: int, min: 1, required: false}
-          - {label: "Photos per page", name: per_page, widget: number, value_type: int, min: 1, required: false}
+          - {label: "Photos on the home page", name: home_count, widget: number, value_type: int, min: 1, required: false, hint: "The newest ones, under the featured photos (those are always all shown). The rest is on the page All photos."}
+          - {label: "Photos per page", name: per_page, widget: number, value_type: int, min: 1, required: false, hint: "On All photos, categories, tags and locations. More than this = page 2, 3, ..."}
           - {label: "Show name next to the logo", name: show_name, widget: boolean, required: false, default: false}
           - {label: "Size of the published photos", name: photo_size, widget: select, required: false, options: [{label: "2000 px, sharpest", value: "2000"}, {label: "1600 px", value: "1600"}, {label: "1280 px, smallest", value: "1280"}], hint: "Empty = 2000. See also Storage > Make smaller."}
           - {label: "Quality of the published photos", name: photo_quality, widget: select, required: false, options: [{label: "Best", value: "best"}, {label: "Smaller files", value: "small"}], hint: "Empty = best."}

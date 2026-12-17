@@ -12,9 +12,10 @@
   const measure = () => S.keep('storage', async () => {
     const all = (ref, opt) => S.gh('/git/trees/' + ref + '?recursive=1', opt).then((t) => t.tree.filter((x) => x.type === 'blob'));
     const head = await S.headSha();
-    const r = await Promise.all([all(head), all('main', { site: true }), S.gh(''), S.gh('', { site: true }), S.categoryTitles(head), S.fileText(head, 'content/settings.yml'), S.load()]);
-    const d = { src: r[0], site: r[1], srcInfo: r[2], siteInfo: r[3], titles: r[4], size: S.yget(r[5] || '', 'photo_size') || '2000', quality: S.yget(r[5] || '', 'photo_quality') || 'best', onSite: {} };
+    const r = await Promise.all([all(head), all('main', { site: true }), S.gh(''), S.gh('', { site: true }), S.categoryTitles(head), S.fileText(head, 'content/settings.yml'), S.fileText(head, 'content/dates.json'), S.load()]);
+    const d = { src: r[0], site: r[1], srcInfo: r[2], siteInfo: r[3], titles: r[4], cleaned: r[6] ? JSON.parse(r[6])._cleaned || '' : '', size: S.yget(r[5] || '', 'photo_size') || '2000', quality: S.yget(r[5] || '', 'photo_quality') || 'best', onSite: {} };
     d.site.forEach((x) => { const m = IMG.exec(x.path); if (m) d.onSite[m[1]] = (d.onSite[m[1]] || 0) + x.size; });  // page name -> bytes of its three pictures
+    d.old = Math.max(0, d.srcInfo.size * 1024 - sum(d.src));
     return d;
   });
   const unused = () => S.files.filter((f) => !S.usedBy(f).length);
@@ -28,8 +29,8 @@
       ['Pages (' + count(d.site, /\.html$/) + ')', sum(d.site, /^(?!admin\/).*\.html$/)]];
     siteRows.push(['Logo, icons, admin and the rest', rest(siteSum, siteRows)]);
     // GitHub's own figure also counts older versions, but it is updated late and can be behind the files themselves
-    const srcOld = Math.max(0, d.srcInfo.size * 1024 - srcSum), siteOld = Math.max(0, d.siteInfo.size * 1024 - siteSum);
-    if (srcOld > 1e6) srcRows.push(['Older versions and deleted files', srcOld]);
+    const srcOld = d.old, siteOld = Math.max(0, d.siteInfo.size * 1024 - siteSum);
+    if (srcOld > 1e6) srcRows.push(['Older versions and deleted files' + (d.cleaned ? ' (cleared ' + d.cleaned + ', GitHub frees the room later)' : ''), srcOld]);
     if (siteOld > 1e6) siteRows.push(['Older versions', siteOld]);
     const room = (max, used, bytes, n) => {
       const x = n ? Math.max(0, Math.floor((max - used) / (bytes / n) / 10) * 10) : 0;
@@ -48,7 +49,7 @@
         card('Public site', d.siteInfo.full_name, 'Visitors only get these smaller copies.', siteSum + siteOld, SITE_MAX, siteRows, room(SITE_MAX, siteSum + siteOld, sum(d.site, /^img\//), Object.keys(d.onSite).length)),
         card('Private source', d.srcInfo.full_name, 'The original photos stay here. A deleted or replaced file still takes room, as an older version.', srcSum + srcOld, SOURCE_MAX, srcRows, room(SOURCE_MAX, srcSum + srcOld, srcRows[0][1], S.files.length))
       ]),
-      el('div', { className: 'ml-row' }, [button('Make it smaller', 'ml-main', () => S.go('storage.smaller')), button('See every photo', '', () => S.go('storage.files'))]),
+      el('div', { className: 'ml-row' }, [button('Make it smaller', 'ml-main', () => S.go('storage.smaller')), button('See every photo', '', () => S.go('storage.files')), srcOld > 1e6 && button('Clear older versions', '', () => S.go('storage.smaller'))]),
       el('p', { className: 'ml-sub', textContent: 'Limits of a free GitHub account: 1 GB for a public site and 100 GB of visits a month, 10 GB recommended for a repository, 100 MB for one file (50 MB here). A change you just saved is counted on the public side after 1-2 minutes.' }));
   };
 
@@ -174,9 +175,38 @@
     tell();
     return el('section', {}, [el('h3', { textContent: 'Private source: the originals' }),
       el('p', { className: 'pg-note', textContent: 'Puts a smaller version, with its camera data, in place of the original. The site looks the same.' }),
-      el('p', { className: 'pg-note', textContent: 'GitHub keeps the old version in the history. So the files get smaller now, but the repository itself gets smaller only after its history is cleaned, which this page does not do.' }),
+      el('p', { className: 'pg-note', textContent: 'GitHub keeps the old version in the history. So the files get smaller now, but the repository itself only after you clear the older versions, below.' }),
       el('div', { className: 'pg-form' }, [el('label', {}, ['Longest side', sel]), check, swap]),
       el('label', { className: 'pg-tick' }, [keep, 'First save the full-size files on this computer']), info, table]);
+  }
+
+  // Started here, done by .github/workflows/clean-history.yml (tools/clean_history.py)
+  const FLOW = '/actions/workflows/clean-history.yml';
+  function historyPart(d, t) {
+    const info = el('p', { className: 'pg-note' }), wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+    info.setAttribute('role', 'status');
+    const lastRun = async () => (await S.gh(FLOW + '/runs?per_page=1')).workflow_runs[0];
+    const go = button('Clear older versions', 'ml-del', async () => {
+      if (!window.confirm('Remove all older versions from the private repository?\n\nThe photos, texts and settings of today stay exactly as they are, and so does the site. You can no longer go back to how a photo or text was before today.')) return;
+      go.disabled = true; info.textContent = 'Starting…';
+      try {
+        const before = await lastRun();
+        await S.gh(FLOW + '/dispatches', { method: 'POST', body: { ref: 'main', inputs: { really: 'yes' } }, raw: true });
+        for (let i = 0; i < 150 && t.on(); i++) {
+          await wait(i ? 8000 : 4000);
+          const r = await lastRun().catch(() => null);
+          if (!r || (before && r.id === before.id)) continue;
+          if (r.status !== 'completed') { info.textContent = 'Working, about 2 minutes. Please do not save anything until it is done.'; continue; }
+          if (r.conclusion === 'success') { t.again('Done: the older versions are removed. GitHub frees the room later, so the number here can stay the same for days or weeks.'); return; }
+          throw new Error('It did not work, and nothing was removed. Try again in a few minutes.');
+        }
+        if (t.on()) info.textContent = 'This takes longer than usual. Look again in a few minutes.';
+      } catch (e) { info.textContent = ''; go.disabled = false; t.say(e.message, true); }
+    });
+    return el('section', {}, [el('h3', { textContent: 'Private source: older versions and deleted files' }),
+      el('p', { className: 'pg-note', textContent: 'Every photo you replaced or deleted is still kept here. ' + (d.old > 1e6 ? 'GitHub counts about ' + mb(d.old) + ' of it now.' : 'GitHub counts almost nothing of it now.') + (d.cleaned ? ' Last cleared on ' + d.cleaned + '.' : '') }),
+      el('p', { className: 'pg-note', textContent: 'Clearing does not change the site, the photos or their dates. It is worth it after you replaced or deleted many large photos. The saved releases (v1.0 to v1.2.1) stay. A copy of the older versions is kept for 30 days, in case something has to come back.' }),
+      el('div', { className: 'ml-row' }, go), info]);
   }
 
   function more(d, t) {
@@ -194,5 +224,5 @@
       })),
       design > 5e6 && row('Logo and design files: ' + mb(design), 'The PSD files in brand/source are not used by the site. Keep new ones on your computer or a cloud drive instead.')]);
   }
-  S.pages['storage.smaller'] = async (box, t) => { const d = await measure(); box.append(publicPart(d, t), privatePart(t), more(d, t)); };
+  S.pages['storage.smaller'] = async (box, t) => { const d = await measure(); box.append(publicPart(d, t), privatePart(t), historyPart(d, t), more(d, t)); };
 })();
