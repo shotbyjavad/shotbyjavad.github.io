@@ -41,6 +41,7 @@
     if (nav && nav.parentElement === ul.parentElement && nav.dataset.at === id) return;
     if (nav) nav.remove();
     nav = el('ul', { id: 'nav-own' }, MENU.map((g) => el('li', { className: groupOf(id) === g ? 'on' : '' }, [el('a', { href: HOME + '?page=' + g[1][0][0], textContent: g[0] }), el('ul', {}, g[1].map((p) => el('li', {}, link(p, id))))])));
+    nav.querySelectorAll(':scope > li > a').forEach((a) => { a.dataset.icon = a.textContent; });
     nav.dataset.at = id;
     ul.after(nav);
   }
@@ -49,7 +50,7 @@
     note.setAttribute('role', 'status');
     const t = {
       say: (msg, bad) => { note.textContent = msg || ''; note.className = 'pg-say' + (bad ? ' bad' : ''); if (msg) note.scrollIntoView({ block: 'nearest' }); },
-      side: (kids) => side.replaceChildren(...[].concat(kids)), on: () => me === run, again: (msg) => { S.forget(); draw(pg, id).then(() => { const n = pg.querySelector('.pg-say'); if (msg && n) n.textContent = msg; }); }
+      side: (kids) => side.replaceChildren(...[].concat(kids)), on: () => me === run, again: (msg) => { S.forget(); if (me !== run) return; draw(pg, id).then(() => { const n = pg.querySelector('.pg-say'); if (msg && n) n.textContent = msg; }); }
     };
     pg.replaceChildren(el('nav', { className: 'pg-tabs', ariaLabel: g[0] }, g[1].map((x) => link(x, id))),
       el('div', { className: 'pg-top' }, [el('h1', { textContent: p[1] === 'Overview' ? g[0] : p[1] }), side]), note, box);

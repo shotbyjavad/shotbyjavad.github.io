@@ -191,18 +191,29 @@
       go.disabled = true; info.textContent = 'Starting…';
       try {
         const before = await lastRun();
+        if (before && before.status !== 'completed') { await follow(null); return; }
         await S.gh(FLOW + '/dispatches', { method: 'POST', body: { ref: 'main', inputs: { really: 'yes' } }, raw: true });
-        for (let i = 0; i < 150 && t.on(); i++) {
-          await wait(i ? 8000 : 4000);
-          const r = await lastRun().catch(() => null);
-          if (!r || (before && r.id === before.id)) continue;
-          if (r.status !== 'completed') { info.textContent = 'Working, about 2 minutes. Please do not save anything until it is done.'; continue; }
-          if (r.conclusion === 'success') { t.again('Done: the older versions are removed. GitHub frees the room later, so the number here can stay the same for days or weeks.'); return; }
-          throw new Error('It did not work, and nothing was removed. Try again in a few minutes.');
-        }
-        if (t.on()) info.textContent = 'This takes longer than usual. Look again in a few minutes.';
-      } catch (e) { info.textContent = ''; go.disabled = false; t.say(e.message, true); }
+        await follow(before);
+      } catch (e) { failed(e); }
     });
+    const failed = (e) => { info.textContent = ''; go.disabled = false; t.say(e.message, true); };
+    async function follow(before) {
+      for (let i = 0; i < 150 && t.on(); i++) {
+        await wait(i ? 8000 : 4000);
+        const r = await lastRun().catch(() => null);
+        if (!r || (before && r.id === before.id)) continue;
+        if (r.status !== 'completed') { info.textContent = 'Working, about 2 minutes. Please do not save anything until it is done.'; continue; }
+        if (r.conclusion === 'success') { t.again('Done: the older versions are removed. GitHub frees the room later, so the number here can stay the same for days or weeks.'); return; }
+        throw new Error('It did not work, and nothing was removed. Try again in a few minutes.');
+      }
+      if (t.on()) info.textContent = 'This takes longer than usual. Look again in a few minutes.';
+    }
+    // still busy from before this page was opened (or left): show that, instead of a button that starts it twice
+    lastRun().then((r) => {
+      if (!r || r.status === 'completed' || go.disabled) return;
+      go.disabled = true; info.textContent = 'Working, about 2 minutes. Please do not save anything until it is done.';
+      follow(null).catch(failed);
+    }, () => {});
     return el('section', {}, [el('h3', { textContent: 'Private source: older versions and deleted files' }),
       el('p', { className: 'pg-note', textContent: 'Every photo you replaced or deleted is still kept here. ' + (d.old > 1e6 ? 'GitHub counts about ' + mb(d.old) + ' of it now.' : 'GitHub counts almost nothing of it now.') + (d.cleaned ? ' Last cleared on ' + d.cleaned + '.' : '') }),
       el('p', { className: 'pg-note', textContent: 'Clearing does not change the site, the photos or their dates. It is worth it after you replaced or deleted many large photos. The saved releases (v1.0 to v1.2.1) stay. A copy of the older versions is kept for 30 days, in case something has to come back.' }),
