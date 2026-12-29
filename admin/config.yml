@@ -135,6 +135,7 @@ collections:
         file: content/settings.yml
         fields:
           - {label: "Name", name: name, widget: string}
+          - {label: "Name on the home page", name: home_name, widget: string, required: false, hint: "The large heading of the home page. Empty = Name."}
           - {label: "Short name (under the phone app icon)", name: short_name, widget: string, required: false}
           - {label: "Title (browser tab / Google)", name: title, widget: string, required: false}
           - {label: "Tagline", name: tagline, widget: string, required: false}
