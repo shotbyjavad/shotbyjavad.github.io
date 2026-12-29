@@ -148,7 +148,8 @@ collections:
           - {label: "Quality of the published photos", name: photo_quality, widget: select, required: false, options: [{label: "Best", value: "best"}, {label: "Smaller files", value: "small"}], hint: "Empty = best."}
           - {label: "Keep full-size photos offline", name: offline_full, widget: boolean, required: false, default: false}
           - {label: "Theme", name: look, widget: select, required: false, options: [{label: "Classic", value: "classic"}, {label: "macOS style", value: "macos"}], hint: "How the site looks for visitors. macOS style = a desktop with a menu bar, a window and a dock. Empty = Classic."}
-          - {label: "Desktop picture (macOS style only)", name: look_wallpaper, widget: relation, collection: photos, search_fields: [title], value_field: "{{slug}}", display_fields: [title], required: false, hint: "One of your photos behind the window. Empty = soft colours."}
+          - {label: "Theme of this admin", name: look_admin, widget: select, required: false, options: [{label: "Classic", value: "classic"}, {label: "macOS style", value: "macos"}], hint: "Only for you, on every device. Reload the admin a minute or two after Publish. Empty = Classic."}
+          - {label: "Desktop picture (macOS style only)", name: look_wallpaper, widget: relation, collection: photos, search_fields: [title], value_field: "{{slug}}", display_fields: [title], required: false, hint: "One of your photos behind the window, on the site and in the admin. Empty = soft colours."}
           - label: "Social profiles (username or full URL)"
             name: social
             widget: object

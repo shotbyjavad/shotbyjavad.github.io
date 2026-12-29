@@ -39,6 +39,25 @@
     rest();
     return [read, el('div', { className: 'ml-scroll' }, plot)];
   }
+  // One year as squares, a column a week from Monday, darker = more photos. days: {'2026-12-29': [photo, ...]}
+  function calendar(year, days, open1) {
+    const at = (n) => new Date(Date.UTC(year, 0, 1 + n)), first = (at(0).getUTCDay() + 6) % 7, len = Math.round((Date.UTC(year + 1, 0, 1) - Date.UTC(year, 0, 1)) / 864e5);
+    const read = el('p', { className: 'ml-sub st-read' }), cells = [], months = [], today = new Date().toISOString().slice(0, 10);
+    const full = (d) => d.toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+    let sum = 0, active = 0;
+    for (let i = 0; i < len; i++) {
+      const d = at(i), k = d.toISOString().slice(0, 10), l = days[k] || [], n = l.length, text = full(d) + ': ' + (n ? many(n, 'photo') : 'no photos');
+      const c = el(n ? 'button' : 'i', { className: 'l' + (n > 4 ? 4 : n > 2 ? 3 : n) + (k === today ? ' now' : ''), title: text });
+      if (n) { c.type = 'button'; c.setAttribute('aria-label', text); c.onclick = () => { c.parentElement.querySelectorAll('.at').forEach((x) => x.classList.remove('at')); c.classList.add('at'); open1(full(d), l); }; sum += n; active++; }
+      c.style.gridColumn = Math.floor((i + first) / 7) + 2; c.style.gridRow = (i + first) % 7 + 2;
+      if (d.getUTCDate() === 1) { const m = el('small', { textContent: d.toLocaleDateString('en', { month: 'short', timeZone: 'UTC' }) }); m.style.gridColumn = (Math.floor((i + first) / 7) + 2) + ' / span 4'; m.style.gridRow = 1; months.push(m); }
+      cells.push(c);
+    }
+    ['Mon', 'Wed', 'Fri'].forEach((w, i) => { const s = el('small', { textContent: w }); s.style.gridColumn = 1; s.style.gridRow = i * 2 + 2; months.push(s); });
+    read.textContent = many(sum, 'photo') + ' in ' + year + (sum ? ', on ' + many(active, 'day') : '');
+    return [read, el('div', { className: 'ml-scroll' }, el('div', { className: 'st-cal' }, months.concat(cells))),
+      el('p', { className: 'st-key ml-sub' }, ['Less '].concat([0, 1, 2, 3, 4].map((n) => el('i', { className: 'l' + n, title: ['No photos', '1 photo', '2 photos', '3 or 4 photos', '5 photos or more'][n] })), [' More']))];
+  }
   const tally = (l) => { const m = {}; l.forEach((x) => { if (x) m[x] = (m[x] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); };
   const num = (s) => parseFloat(String(s).replace(/^\D+/, '')) || 0;
   const byNumber = (l) => l.sort((a, b) => num(a[0]) - num(b[0]));
@@ -62,6 +81,23 @@
   const tagsOf = (l) => tally([].concat(...l.map((p) => Array.from(new Set(p.tags.map((t) => t.toLowerCase()))))));
   const WANT = [['Description', (p) => !p.description], ['Image description (alt)', (p) => !p.alt], ['Tags', (p) => !p.tags.length], ['Location', (p) => !p.location], ['Links to other sites', (p) => !shared(p)], ['Date taken', (p) => !p.taken]];
 
+  function yearCard(l) {  // the year calendar with its two menus; a click on a day lists its photos
+    const out = el('div'), head = el('span', { className: 'ml-row', style: 'margin:0' });
+    let by = S.pref('calby') || 'taken', year = 0;
+    const draw = () => {
+      const days = {}, now = new Date().getFullYear();
+      l.forEach((p) => { if (p[by]) (days[p[by].slice(0, 10)] = days[p[by].slice(0, 10)] || []).push(p); });
+      const years = Array.from(new Set(Object.keys(days).map((d) => +d.slice(0, 4)).concat(now))).sort((a, b) => b - a);
+      if (!years.includes(year)) year = years.find((y) => Object.keys(days).some((d) => +d.slice(0, 4) === y)) || now;
+      const list = el('div', { className: 'st-day' });
+      out.replaceChildren(...calendar(year, days, (name, photos) => list.replaceChildren(el('h4', { textContent: name }), strip(photos))), list);
+      head.replaceChildren(choice('Date', [['taken', 'Date taken'], ['added', 'Date added to the site']], by, (v) => { by = v; S.pref('calby', v); year = 0; draw(); }),
+        choice('Year', years.map((y) => [String(y), String(y)]), String(year), (v) => { year = +v; draw(); }));
+    };
+    draw();
+    return section('The year in photos', out, head);
+  }
+
   S.pages.photos = async (box) => {
     const l = await read(), some = (f) => l.filter(f).length, now = new Date().toISOString();
     const recent = l.filter((p) => p.added).sort((a, b) => b.added.localeCompare(a.added)).slice(0, 6);
@@ -69,6 +105,7 @@
     box.append(
       tiles([tile('Photos', l.length), tile('Added this month', some((p) => p.added.startsWith(now.slice(0, 7)))), tile('Taken this year', some((p) => p.taken.startsWith(now.slice(0, 4)))), tile('Featured', some((p) => p.featured)), tile('Hidden', some((p) => p.hidden))]),
       tiles([tile('Categories', tally(l.map((p) => p.category)).length), tile('Places', tally(l.map((p) => p.location)).length), tile('Countries', tally(l.map(country)).length), tile('On other sites', some(shared)), tile('Filled in', full + '%')]),
+      yearCard(l),
       section('Newest on the site', strip(recent)),
       section('', el('div', { className: 'st-grid' }, [bars('Categories', tally(l.map((p) => p.cat)), l.length), bars('Places', tally(l.map((p) => p.location)), l.length, '', 5)])));
   };

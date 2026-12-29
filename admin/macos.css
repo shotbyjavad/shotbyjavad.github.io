@@ -1,0 +1,76 @@
+/* The admin in the "macOS style" (Site settings > Look > Theme of this admin). build.py links this file only when it is chosen.
+   Same colours as theme/macos.css. The dark mode of the admin inverts #nc-root (see index.html), so everything in it is
+   drawn in light colours here; only the desktop behind it (body) has real dark colours. */
+html.mac {
+  --bg: #ffffff; --card: #ffffff; --soft: #f5f5f7; --line: rgba(0, 0, 0, .11); --text: #1d1d1f; --muted: #66666b;
+  --accent: #0a63d8; --accent-soft: rgba(0, 0, 0, .06); --edge: rgba(0, 0, 0, .18); --side: #f1f1f5; --bar: #f6f7fa;
+}
+html.mac { background: #7b9bd8; }
+html.mac body { background: none; }
+html.mac body::before {  /* the desktop; the photo, when one is chosen, lies over the soft colours */
+  content: ""; position: fixed; inset: 0; z-index: -1; background-size: cover; background-position: center;
+  background-image: var(--pic, none), radial-gradient(90% 80% at 12% 8%, #8fc7f3 0, transparent 60%), radial-gradient(80% 90% at 90% 20%, #f3b6a0 0, transparent 58%), radial-gradient(90% 90% at 70% 100%, #6d6fd6 0, transparent 62%), linear-gradient(160deg, #6fa9e0, #9a86d8);
+}
+html.mac.dk { background: #1b2748; }
+html.mac.dk body { background: none; }
+html.mac.dk body::before { filter: brightness(.42); }
+html.mac #nc-root { background: transparent; }
+
+/* menu bar */
+.mac [class*="AppHeader-css"] { background: rgba(255, 255, 255, .82) !important; border: 0; box-shadow: 0 .5px 0 var(--edge) !important; }
+.mac [class*="AppHeaderContent"] { min-height: 44px !important; height: 44px; }
+.mac [class*="AppHeaderButton"] { height: 30px !important; margin-block: 7px; padding-inline: 12px !important; border-radius: 6px; font-size: 14px !important; color: var(--text) !important; }
+.mac [class*="AppHeaderButton"].header-link-active, .mac [class*="AppHeaderButton"]:hover { background: var(--accent-soft) !important; }
+
+/* window: title bar, sidebar, content */
+.mac [class*="CollectionContainer"] {
+  position: relative; box-sizing: border-box; width: calc(100% - 40px); max-width: 1320px; min-height: calc(100vh - 100px); margin: 22px auto 34px; padding: 70px 26px 40px 16px; border-radius: 12px;
+  background: linear-gradient(var(--line), var(--line)) 232px 46px / 1px 100% no-repeat, linear-gradient(var(--side), var(--side)) 0 46px / 232px 100% no-repeat, var(--bg);
+  box-shadow: 0 0 0 .5px var(--edge), 0 24px 70px rgba(0, 0, 0, .34), 0 4px 14px rgba(0, 0, 0, .14); overflow: clip;
+}
+.mac [class*="CollectionContainer"]::before { content: "Admin"; position: absolute; inset: 0 0 auto; height: 46px; box-sizing: border-box; border-bottom: 1px solid var(--line); background: var(--bar); font: 600 14px/45px "Inter", system-ui, sans-serif; text-align: center; color: var(--text); }
+.mac [class*="CollectionContainer"]::after {  /* only for the look */
+  content: ""; position: absolute; top: 17px; left: 16px; width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; box-shadow: 20px 0 0 #febc2e, 40px 0 0 #28c840;
+}
+html.dk.mac [class*="CollectionContainer"]::after { filter: invert(1) hue-rotate(180deg); }
+.mac [class*="SidebarContainer"] { width: 202px; }
+.mac #nc-root [class*="SearchContainer"] input[class*="SearchInput"] { height: 32px; min-height: 0; border-radius: 7px !important; font-size: 13.5px !important; }
+.mac #nc-root [class*="SidebarNavList"] [class*="SidebarNavLink"], .mac #nav-own a { margin: 1px 0 !important; padding: 6px 10px !important; border-radius: 6px !important; font-size: 13.5px; font-weight: 400; color: var(--text) !important; }
+.mac #nav-own ul a { padding-block: 4px !important; font-size: 13px; }
+.mac [class*="SidebarNavList"] [class*="SidebarNavLink"]::before, .mac #nav-own > li > a::before { background: var(--accent); }
+.mac [class*="SidebarNavLink"]:hover, .mac #nav-own a:hover { background: var(--accent-soft) !important; }
+.mac:not(.own) #nc-root [class*="SidebarNavLink"].sidebar-active, .mac #nav-own a[aria-current] { background: var(--accent) !important; color: #fff !important; }
+.mac:not(.own) [class*="SidebarNavLink"].sidebar-active::before, .mac #nav-own > li > a[aria-current]::before { background: #fff !important; }
+.mac [class*="CollectionTopHeading"], .mac #pg h1 { font-size: 28px !important; font-weight: 700 !important; letter-spacing: -.02em; }
+.mac [class*="GridCardLink"] [class*="StyledImage"] { border-radius: 9px; box-shadow: 0 0 0 .5px var(--line); }
+.mac [class*="GridCardLink"]:hover [class*="StyledImage"] { opacity: 1; box-shadow: 0 0 0 3px var(--accent); }
+
+/* buttons and fields */
+.mac [class*="CollectionTopNewButton"], .mac [class*="PublishButton"], .mac [class*="StyledAuthenticationPage"] button,
+.mac [class*="publishedButton"], .mac [class*="PublishedToolbarButton"], .mac [class*="DeleteButton"], .mac [class*="FileWidgetButton"], .mac [class*="AddButton"], .mac [class*="button-widget"],
+.mac :is(#ml, #pg) button:not(.st-link, .st-cal button, .st-cols button, .pg-strip button), .mac #page-url button, .mac #page-url .pu-open { border-radius: 7px !important; }
+.mac :is(#ml, #pg) .st-cal button { border-radius: 3px !important; }
+.mac #nc-root input[type="text"]:focus, .mac #nc-root textarea:focus, .mac [class*="-control"]:focus-within { outline: 3px solid rgba(10, 99, 216, .3) !important; }
+.mac [role="switch"][aria-checked="true"] > span:first-child { background-color: #28b446 !important; }
+
+/* form: the toolbar is the title bar, the fields lie on a white sheet */
+.mac [class*="ToolbarContainer"] { background: var(--bar) !important; }
+.mac [class*="ControlPaneContainer"] { background: var(--bg) !important; }
+.mac [class*="StyledAuthenticationPage"] { background: transparent !important; }
+.mac [class*="StyledAuthenticationPage"] > * { filter: drop-shadow(0 1px 8px rgba(255, 255, 255, .5)); }
+.mac .st-tile { padding: 12px 14px; border-radius: 10px; background: var(--soft); }
+
+/* windows on top */
+.mac #ml { border-radius: 12px; box-shadow: 0 24px 80px rgba(0, 0, 0, .45); }
+html.dk.mac #ml, html.dk.mac #ml-drop { --bg: #1e1e20; --card: #28282b; --soft: #28282b; --line: rgba(255, 255, 255, .13); --text: #f2f2f4; --muted: #a0a0a8; --accent: #6db0ff; --accent-soft: rgba(255, 255, 255, .1); }
+
+@media (max-width: 800px) {
+  .mac [class*="CollectionContainer"] { width: calc(100% - 16px); margin: 10px 8px 24px; padding: 56px 14px 40px; background: var(--bg); }
+  .mac [class*="CollectionContainer"]::before { height: 42px; line-height: 41px; }
+  .mac [class*="CollectionContainer"]::after { top: 15px; }
+  .mac [class*="SidebarContainer"] { width: 100%; }
+  .mac [class*="AppHeaderButton"] { display: flex; align-items: center; margin-block: 0; padding-inline: 10px !important; }
+  .mac [class*="SidebarContainer"] { min-height: 0; height: auto; }
+  .mac #pg .pg-tabs { margin-inline: -14px; padding-inline: 14px; }
+}
+@media (prefers-reduced-transparency: reduce) { .mac [class*="AppHeader-css"] { background: var(--card) !important; } }
