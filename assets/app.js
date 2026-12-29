@@ -20,6 +20,17 @@
     try { localStorage.setItem('theme', el.dataset.theme); } catch (e) {}
   });
 
+  // the menu button on phones
+  (function () {
+    var burger = document.querySelector('.burger'), nav = document.querySelector('.top nav');
+    var show = function (on) { nav.classList.toggle('open', on); burger.setAttribute('aria-expanded', on); };
+    burger.onclick = function () { show(!nav.classList.contains('open')); };
+    document.addEventListener('click', function (e) { if (!burger.contains(e.target)) show(false); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && nav.classList.contains('open')) { show(false); burger.focus(); }
+    });
+  })();
+
   // round "back to top" button, after about one screen of scrolling
   var top = document.createElement('button');
   top.type = 'button'; top.className = 'totop'; top.innerHTML = '&uarr;';
