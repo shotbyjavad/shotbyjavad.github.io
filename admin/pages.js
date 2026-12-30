@@ -1,9 +1,10 @@
-// Whole pages of our own inside the admin: Visits and Photo statistics (stats.js) and Storage (storage.js).
+// Whole pages of our own inside the admin: Scheduled (scheduled.js), Visits and Photo statistics (stats.js) and Storage (storage.js).
 // The address is #/collections/photos?page=<id>, so Decap stays on its photo list (hidden by the class "own"), and the back
 // button and a reload work. Every page is a function in Studio.pages: async (box, tools) => void.
 (function () {
   const S = window.Studio, el = S.el, HOME = '#/collections/photos';
   const MENU = [
+    ['Scheduled', [['scheduled', 'Overview']]],
     ['Visits', [['visits', 'Overview'], ['visits.photos', 'Viewed photos'], ['visits.month', 'Photo of the month'], ['visits.people', 'Visitors']]],
     ['Photo statistics', [['photos', 'Overview'], ['photos.time', 'Over time'], ['photos.subjects', 'Subjects and places'], ['photos.camera', 'Camera'], ['photos.shared', 'On other sites'], ['photos.missing', 'To complete']]],
     ['Storage', [['storage', 'Overview'], ['storage.smaller', 'Make smaller'], ['storage.files', 'Categories and files']]]
@@ -40,7 +41,7 @@
     let nav = document.getElementById('nav-own');
     if (nav && nav.parentElement === ul.parentElement && nav.dataset.at === id) return;
     if (nav) nav.remove();
-    nav = el('ul', { id: 'nav-own' }, MENU.map((g) => el('li', { className: groupOf(id) === g ? 'on' : '' }, [el('a', { href: HOME + '?page=' + g[1][0][0], textContent: g[0] }), el('ul', {}, g[1].map((p) => el('li', {}, link(p, id))))])));
+    nav = el('ul', { id: 'nav-own' }, MENU.map((g) => el('li', { className: groupOf(id) === g ? 'on' : '' }, [el('a', { href: HOME + '?page=' + g[1][0][0], textContent: g[0] }), g[1].length > 1 && el('ul', {}, g[1].map((p) => el('li', {}, link(p, id))))])));
     nav.querySelectorAll(':scope > li > a').forEach((a) => { a.dataset.icon = a.textContent; });
     nav.dataset.at = id;
     ul.after(nav);
@@ -52,7 +53,7 @@
       say: (msg, bad) => { note.textContent = msg || ''; note.className = 'pg-say' + (bad ? ' bad' : ''); if (msg) note.scrollIntoView({ block: 'nearest' }); },
       side: (kids) => side.replaceChildren(...[].concat(kids)), on: () => me === run, again: (msg) => { S.forget(); if (me !== run) return; draw(pg, id).then(() => { const n = pg.querySelector('.pg-say'); if (msg && n) n.textContent = msg; }); }
     };
-    pg.replaceChildren(el('nav', { className: 'pg-tabs', ariaLabel: g[0] }, g[1].map((x) => link(x, id))),
+    pg.replaceChildren(el('nav', { className: 'pg-tabs', ariaLabel: g[0], hidden: g[1].length < 2 }, g[1].length > 1 ? g[1].map((x) => link(x, id)) : []),
       el('div', { className: 'pg-top' }, [el('h1', { textContent: p[1] === 'Overview' ? g[0] : p[1] }), side]), note, box);
     const now = pg.querySelector('.pg-tabs [aria-current]');
     if (now && now.parentElement.offsetParent) now.parentElement.scrollLeft = now.offsetLeft - 16;

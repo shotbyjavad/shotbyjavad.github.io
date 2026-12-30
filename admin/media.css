@@ -179,6 +179,15 @@ html.own [class*="SidebarNavLink"].sidebar-active { background: transparent !imp
 #pg .pg-month h3 { margin: 0 0 2px; }
 #pg .pg-win { display: block; margin: 14px 0 2px; font-size: 22px; font-weight: 400; letter-spacing: -.02em; }
 #pg .pg-month .st-card { margin-top: 18px; }
+#pg .pg-tabs[hidden] { display: none; }
+#pg .sc { margin: 0; padding: 0; list-style: none; }
+#pg .sc li { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+#pg .sc .pg-thumb { flex: none; width: 84px; height: 60px; }
+#pg .sc li:last-child { border: 0; }
+#pg .sc + .ml-sub { margin: 6px 0 12px; }
+#pg .sc div { flex: 1; min-width: 0; }
+#pg .sc b { display: block; margin: 2px 0; font-size: 13.5px; font-weight: 500; }
+#pg .sc small { color: var(--muted); font-size: 12.5px; }
 #pg .pg-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 14px; }
 #pg .pg-strip button { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; padding: 0; border-radius: 4px; background: none; font-size: 13px; font-weight: 500; text-align: start; }
 #pg .pg-strip img { display: block; width: 100%; height: 92px; margin-bottom: 6px; border-radius: 4px; object-fit: cover; background: var(--accent-soft); }
@@ -251,6 +260,7 @@ html:has(#ml[open]) { overflow: hidden; }
 [class*="SidebarNavList"] [class*="SidebarNavLink"][href$="/photos"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='16' rx='2.5'/%3E%3Ccircle cx='8.5' cy='9.5' r='1.6'/%3E%3Cpath d='m4 18 5.2-5 3.3 3 3.7-4L21 16.5'/%3E%3C/svg%3E"); }
 [class*="SidebarNavList"] [class*="SidebarNavLink"][href$="/categories"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7a2 2 0 0 1 2-2h4l2.5 3H19a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3C/svg%3E"); }
 [class*="SidebarNavList"] [class*="SidebarNavLink"][href$="/settings"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h8M18 7h2M4 17h2M12 17h8'/%3E%3Ccircle cx='15' cy='7' r='2.6'/%3E%3Ccircle cx='9' cy='17' r='2.6'/%3E%3C/svg%3E"); }
+#nav-own a[data-icon="Scheduled"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M12 7.5V12l3 2'/%3E%3C/svg%3E"); }
 #nav-own a[data-icon="Visits"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z'/%3E%3Ccircle cx='12' cy='12' r='2.8'/%3E%3C/svg%3E"); }
 #nav-own a[data-icon="Photo statistics"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h16M7 16v-5M12 16V5M17 16V9'/%3E%3C/svg%3E"); }
 #nav-own a[data-icon="Storage"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cellipse cx='12' cy='6' rx='8' ry='3'/%3E%3Cpath d='M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3'/%3E%3C/svg%3E"); }

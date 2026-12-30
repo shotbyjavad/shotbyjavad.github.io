@@ -295,6 +295,7 @@
 <script src="exif.js"></script>
 <script src="media.js"></script>
 <script src="pages.js"></script>
+<script src="scheduled.js"></script>
 <script src="stats.js"></script>
 <script src="storage.js"></script>
 <script>
@@ -429,7 +430,7 @@
   // first field of the group -> [heading, open at first]. What you open or close is remembered on this device.
   var SECTIONS = {
     photo: { image: ['Photo', true], description: ['Details', true], featured: ['Publishing', true], telegram: ['Telegram and Metricool', true], show_location: ['Shown on the photo page', false], camera_info: ['More options', false] },
-    site: { name: ['Name and texts', true], url: ['Site', true], look: ['Look', true], social: ['Social networks', true], analytics_cloudflare: ['Statistics', false], custom_domain: ['Domain and search engines', false] }
+    site: { name: ['Name and texts', true], url: ['Site', true], look: ['Look', true], social: ['Social networks', true], telegram_notify: ['Telegram messages for you', true], analytics_cloudflare: ['Statistics', false], custom_domain: ['Domain and search engines', false] }
   };
   var PAIRS = { category: 'also_in', alt: 'credit', name: 'home_name', home_count: 'per_page', google_verification: 'bing_verification' };  // side by side
   function isOpen(key, first) {

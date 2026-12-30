@@ -158,7 +158,7 @@
         stem: stem, path: PHOTOS + '/' + f.path, image: base(yget(t, 'image')), category: yget(t, 'category'), title: yget(t, 'title') || stem, alt: yget(t, 'alt'),
         location: yget(t, 'location'), slug: slugify(yget(t, 'slug') || stem), date: !!yget(t, 'date'), camera: /^camera_info:\s*\n\s+\S/m.test(t),
         when: /^\d{4}-\d\d/.test(yget(t, 'date')) ? yget(t, 'date').slice(0, 10) : '', cam: ymap(t, 'camera_info').camera || '', tags: ylist(t, 'tags'), links: ymap(t, 'links'),
-        featured: yget(t, 'featured') === 'true', hidden: yget(t, 'hidden') === 'true', description: yget(t, 'description')
+        featured: yget(t, 'featured') === 'true', hidden: yget(t, 'hidden') === 'true', publish: yget(t, 'publish_at'), telegram: yget(t, 'telegram') === 'true', metricool: yget(t, 'metricool') === 'true', description: yget(t, 'description')
       };
     }));
   }
@@ -188,14 +188,14 @@
     } catch (e) { return ''; }  // a format the browser cannot show (TIFF)
   }
   let line = Promise.resolve();
-  async function thumbOf(f) {
+  async function thumbOf(f, big) {  // big: also download an original over 8 MB for it (once, then it is kept)
     if (urls[f.sha]) return urls[f.sha];
     const b = await store('readonly', (s) => s.get(f.sha));
     if (b) return (urls[f.sha] = URL.createObjectURL(b));
     if (local[f.sha]) return makeThumb(f.sha, local[f.sha]);
     const p = usedBy(f).find((x) => thumbs[x.slug]);
     if (p) return thumbs[p.slug];
-    if (f.size > 8e6 || /\.tiff?$/i.test(f.name)) return '';
+    if ((f.size > 8e6 && !big) || /\.tiff?$/i.test(f.name)) return '';
     return (line = line.then(() => original(f)).then((o) => makeThumb(f.sha, o)).catch(() => ''));
   }
 
@@ -575,7 +575,7 @@
   // for pages.js, storage.js and stats.js
   window.Studio = {
     el: el, conf: conf, token: token, gh: gh, headSha: headSha, fileText: fileText, commit: commit, list: list, yget: yget, yset: yset, ymap: ymap, mb: mb, categoryTitles: categoryTitles,
-    load: load, usedBy: usedBy, original: original, uploadBlob: uploadBlob, smaller: smaller, removeFree: removeFree, shrinkOn: shrinkOn, show: show,
+    load: load, thumbOf: thumbOf, usedBy: usedBy, original: original, uploadBlob: uploadBlob, smaller: smaller, removeFree: removeFree, shrinkOn: shrinkOn, show: show,
     get files() { return files; }, get photos() { return photos; }, get thumbs() { return thumbs; }
   };
   CMS.registerMediaLibrary({

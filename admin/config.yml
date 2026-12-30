@@ -181,6 +181,7 @@ collections:
           - {label: "Icons in the footer", name: social_footer, widget: select, multiple: true, required: false, options: *nets}
           - {label: "Links on the About page", name: social_about, widget: select, multiple: true, required: false, options: *nets}
           - {label: "Share menu on each photo", name: share, widget: select, multiple: true, required: false, options: [x, facebook, whatsapp, telegram, linkedin, pinterest, reddit, email]}
+          - {label: "Telegram messages for you", name: telegram_notify, widget: string, required: false, hint: "Your own Telegram number (only digits, from @userinfobot). First press Start in your bot. You then get a message for every photo that is added, edited, scheduled or deleted. Empty = off."}
           - {label: "Statistics: Cloudflare Web Analytics token", name: analytics_cloudflare, widget: string, required: false, hint: "From Cloudflare dashboard > Web Analytics. Empty = off."}
           - {label: "Statistics: GoatCounter code", name: analytics_goatcounter, widget: string, required: false, hint: "The first part of CODE.goatcounter.com. Empty = off."}
           - {label: "Custom domain (optional)", name: custom_domain, widget: string, required: false, hint: "For example: example.com (no https://). Read the custom-domain guide before filling this."}
