@@ -65,6 +65,7 @@ collections:
       # --- Publishing
       - {label: "Featured", name: featured, widget: boolean, required: false, default: false, hint: "Show at the top of the home page."}
       - {label: "Hidden", name: hidden, widget: boolean, required: false, default: false, hint: "The page exists but is not listed and not searchable."}
+      - {label: "Publish on", name: publish_at, widget: datetime, format: "YYYY-MM-DDTHH:mm:ssZ", date_format: "YYYY-MM-DD", time_format: "HH:mm", default: "", required: false, hint: "Empty = right away. A later time: Publish as usual, the photo then comes on the site by itself, up to about an hour after that time. Telegram and Metricool wait too."}
       - {label: "Post to Telegram", name: telegram, widget: boolean, required: false, default: false, hint: "Posted once, a minute or two after Save. Unticking later does not delete the post."}
       - {label: "Website link in the Telegram post", name: telegram_link, widget: boolean, required: false, default: true}
       - {label: "Post to Metricool", name: metricool, widget: boolean, required: false, default: false, hint: "Metricool picks it up by itself and posts it at the times of your autolist. Not at once."}

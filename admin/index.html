@@ -484,13 +484,19 @@
     pageOf[stem] = slugify(en.getIn(['data', 'slug']) || stem);
     afterSave(stem);
   } });
+  function planned(pane) {  // "Publish on" lies ahead: that time
+    var f = pane.el.querySelector('input[id^="publish_at-field"]'), t = f && f.value ? new Date(f.value) : null;
+    return t && t > new Date() ? t.toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+  }
   function addUrl(pane) {
     var m = /#\/collections\/photos\/entries\/([^\/?#]+)/.exec(location.hash), box = document.getElementById('page-url');
     if (!m || pane.kind !== 'photo') { if (box) box.remove(); return; }
     var stem = decodeURIComponent(m[1]);
     if (justMade) { pageOf[stem] = slugify(justMade.slug || stem); justMade = null; afterSave(stem); return; }
     if (!pageOf[stem]) { var f = pane.el.querySelector('input[id^="slug-field"]'); if (!f) return; pageOf[stem] = slugify(f.value || stem); }
-    var url = pageUrl(pageOf[stem]), st = stateOf[stem] || { text: '', ok: false }, sig = url + '|' + st.text;
+    var url = pageUrl(pageOf[stem]), st = stateOf[stem] || { text: '', ok: false }, plan = planned(pane);
+    if (plan) st = { text: 'Scheduled: ' + plan + '. Not on the site before that.', ok: false };
+    var sig = url + '|' + st.text;
     if (box && box.parentElement === pane.el && box.getAttribute('data-sig') === sig) return;
     if (box) box.remove();
     box = document.createElement('div');
@@ -510,6 +516,8 @@
   var due = 0;
   new MutationObserver(function () { if (!due) due = setTimeout(function () { due = 0; tidy(); }, 50); })
     .observe(document.body, { childList: true, subtree: true });
+
+  document.addEventListener('change', function () { setTimeout(tidy, 50); });
 
   // light / dark button
   (function () {
