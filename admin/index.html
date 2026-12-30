@@ -153,33 +153,46 @@
     padding: 12px max(20px, calc(50% - 360px)) 80px !important;
   }
   [class*="ControlPaneContainer"] > * { grid-column: 1 / -1; min-width: 0; }
-  @media (min-width: 801px) {
-  [class*="ControlPaneContainer"]:has(label[for^="image-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="category-field"]),
-  [class*="ControlPaneContainer"]:has(label[for^="image-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="also_in-field"]),
-  [class*="ControlPaneContainer"]:has(label[for^="image-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="alt-field"]),
-  [class*="ControlPaneContainer"]:has(label[for^="image-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="credit-field"]),
-  [class*="ControlPaneContainer"]:has(label[for^="home_count-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="name-field"]),
-  [class*="ControlPaneContainer"]:has(label[for^="home_count-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="short_name-field"]),
-  [class*="ControlPaneContainer"]:has(label[for^="home_count-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="home_count-field"]),
-  [class*="ControlPaneContainer"]:has(label[for^="home_count-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="per_page-field"]),
-  [class*="ControlPaneContainer"]:has(label[for^="home_count-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="google_verification-field"]),
-  [class*="ControlPaneContainer"]:has(label[for^="home_count-field"]) > [class*="ControlContainer"]:has(> [class*="ControlTopbar"] > label[for^="bing_verification-field"]) { grid-column: auto; }
-  }
+  @media (min-width: 801px) { [class*="ControlPaneContainer"] > [data-side] { grid-column: auto; } }  /* two short fields in one row (PAIRS below) */
   /* the section headings are buttons, added by script (see "sections" at the bottom): they fold their fields */
+  /* Every group is a box. Decap owns the fields, so nothing can be wrapped: the heading and the fields draw the box together. */
+  :root { --sheet: #f2f2f5; --box: #fff; --edge2: #dcdce1; }
+  html.dk { --sheet: #fff; --box: #ebebef; --edge2: #d3d3d9; }  /* inverted on the screen: a dark page with lighter boxes */
+  [class*="ControlPaneContainer"]:has(> .sec-h) { background: var(--sheet) !important; column-gap: 0; }
+  #nc-root:has(.sec-h), #nc-root [class*="EditorContainer"]:has(.sec-h), #nc-root [class*="EditorContainer"]:has(.sec-h) :is(div, section):has(> [class*="ControlPaneContainer"]) { background: var(--sheet) !important; }
+  .sec-h ~ * [role="switch"][aria-checked="false"] > span:first-child { background-color: #b9b9c1 !important; }
   #nc-root .sec-h {
-    display: flex; align-items: center; justify-content: space-between; width: 100%; margin: 14px 0 0; padding: 18px 2px 12px;
-    border: 0; border-top: 1px solid var(--line); background: none; color: var(--text); cursor: pointer; text-align: start;
-    font-size: 17px; font-weight: 500; letter-spacing: -.01em;
+    display: flex; align-items: center; justify-content: space-between; width: 100%; margin: 16px 0 0; padding: 14px 20px;
+    border: 1px solid var(--edge2); border-radius: 12px; background: var(--box); color: var(--text); cursor: pointer; text-align: start;
+    font-size: 16px; font-weight: 650; letter-spacing: -.01em;
   }
+  #nc-root .sec-h[aria-expanded="true"] { border-radius: 12px 12px 0 0; }
+  #nc-root .sec-h ~ [class*="ControlContainer"] { box-sizing: border-box; padding: 10px 20px; background: var(--box); border: solid var(--edge2); border-width: 0 1px; }
+  #nc-root .sec-h[aria-expanded="true"] + [class*="ControlContainer"], #nc-root .sec-h[aria-expanded="true"] + [data-side] + [data-side] { padding-top: 18px; }
+  #nc-root .sec-h ~ [class*="ControlContainer"]:not([data-end]) { box-shadow: 0 1px var(--box); }  /* no hairlines between the rows on zoomed screens */
+  #nc-root .sec-h ~ [data-end] { padding-bottom: 20px; border-bottom-width: 1px; border-radius: 0 0 12px 12px; }
+  #nc-root .sec-h ~ [class*="ControlContainer"] [class*="FieldLabel"] { font-size: 14px !important; }
+  #nc-root .sec-h ~ [class*="ControlContainer"] [class*="ControlHint"] { color: #5d5d63 !important; font-size: 13px !important; }
+  #nc-root .sec-h ~ [class*="ControlContainer"] :is(input[type="text"], input[type="datetime-local"], input[type="number"], textarea, [class*="-control"]) { border-color: #c6c6cd !important; }
+  #nc-root .sec-h ~ [class*="ControlContainer"] [class*="-control"] input { border: 0 !important; }
+  #nc-root .sec-h ~ [class*="ControlContainer"]:has([role="switch"]) + [class*="ControlContainer"]:has([role="switch"]) { background-image: linear-gradient(var(--edge2), var(--edge2)); background-repeat: no-repeat; background-size: calc(100% - 40px) 1px; background-position: 20px 0; }
+  #nc-root .sec-h ~ [aria-label="object field"] > [class*="ControlTopbar"] { inset-inline-start: 62px; }
+  @media (min-width: 801px) {
+    #nc-root .sec-h ~ [data-side="l"]:not(:has(+ [data-end])) { box-shadow: 1px 1px var(--box); }  #nc-root .sec-h ~ [data-side="l"]:has(+ [data-end]) { box-shadow: 1px 0 var(--box); }
+    #nc-root .sec-h ~ [data-side="l"] { padding-inline-end: 8px; border-inline-end-width: 0; }
+    #nc-root .sec-h ~ [data-side="r"] { padding-inline-start: 8px; border-inline-start-width: 0; }
+    #nc-root .sec-h ~ [data-side="l"]:has(+ [data-end][data-side]) { padding-bottom: 20px; border-bottom-width: 1px; border-end-start-radius: 12px; }
+    #nc-root .sec-h ~ [data-side="r"][data-end] { border-end-start-radius: 0; }
+  }
+  @media (max-width: 800px) { #nc-root .sec-h { padding-inline: 14px; } #nc-root .sec-h ~ [class*="ControlContainer"] { padding-inline: 14px; } #nc-root .sec-h ~ [aria-label="object field"] > [class*="ControlTopbar"] { inset-inline-start: 56px; } }
   .sec-h::after { content: ""; width: 8px; height: 8px; margin: 0 6px 4px; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform .15s; }
   .sec-h[aria-expanded="true"]::after { transform: rotate(-135deg); margin-bottom: -4px; }
   .sec-h:hover::after { border-color: var(--text); }
-  .sec-h[aria-expanded="false"] + [data-folded] ~ .sec-h { margin-top: 0; }
   [data-folded] { display: none !important; }
   /* address of the photo's page: stays in view while scrolling */
   #page-url {
-    position: sticky; top: -12px; z-index: 5; display: flex; align-items: center; gap: 6px; margin: 0 0 6px; padding: 8px 0;
-    background: var(--bg); border-bottom: 1px solid var(--line); font-size: 13px; color: var(--muted);
+    position: sticky; top: -12px; z-index: 5; display: flex; align-items: center; gap: 6px; margin: 0; padding: 8px 0;
+    background: var(--sheet); box-shadow: 0 -14px var(--sheet); border-bottom: 1px solid var(--line); font-size: 13px; color: var(--muted);
   }
   #page-url .pu-text { flex: 1 1 auto; min-width: 0; }
   #page-url .pu-text a { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); font-weight: 500; text-decoration: none; }
@@ -415,9 +428,10 @@
   // --- sections: a button above the first field of each group folds the fields down to the next one.
   // first field of the group -> [heading, open at first]. What you open or close is remembered on this device.
   var SECTIONS = {
-    photo: { description: ['Details', true], featured: ['Publishing', true], show_location: ['Shown on the photo page', false], camera_info: ['More options', false] },
-    site: { url: ['Site', true], look: ['Look', true], social: ['Social networks', true], analytics_cloudflare: ['Statistics', false], custom_domain: ['Domain and search engines', false] }
+    photo: { image: ['Photo', true], description: ['Details', true], featured: ['Publishing', true], telegram: ['Telegram and Metricool', true], show_location: ['Shown on the photo page', false], camera_info: ['More options', false] },
+    site: { name: ['Name and texts', true], url: ['Site', true], look: ['Look', true], social: ['Social networks', true], analytics_cloudflare: ['Statistics', false], custom_domain: ['Domain and search engines', false] }
   };
+  var PAIRS = { category: 'also_in', alt: 'credit', name: 'home_name', home_count: 'per_page', google_verification: 'bing_verification' };  // side by side
   function isOpen(key, first) {
     var v = null;
     try { v = localStorage.getItem('admin-sec-' + key); } catch (e) {}
@@ -436,9 +450,13 @@
   }
   function addSections(pane) {
     if (pane.el.querySelector('.sec-h')) return;
-    var defs = SECTIONS[pane.kind];
+    var defs = SECTIONS[pane.kind], before = null, last = null;
     Array.prototype.slice.call(pane.el.children).forEach(function (f) {
       var l = f.querySelector('label[for]'), name = l && l.htmlFor.replace(/-field-\d+$/, ''), d = defs[name];
+      if (!name) return;
+      if (PAIRS[before] === name) { last.setAttribute('data-side', 'l'); f.setAttribute('data-side', 'r'); }
+      if (d && last) last.setAttribute('data-end', '');
+      before = name; last = f;
       if (!d) return;
       var h = document.createElement('button');
       h.type = 'button'; h.className = 'sec-h'; h.textContent = d[0];
@@ -450,6 +468,7 @@
       };
       pane.el.insertBefore(h, f);
     });
+    if (last) last.setAttribute('data-end', '');
     pane.el.querySelectorAll('.sec-h').forEach(function (h) { setOpen(h, isOpen(h.getAttribute('data-key'), !!h.getAttribute('data-first'))); });
   }
 

@@ -55,7 +55,7 @@ html.dk.mac [class*="CollectionContainer"]::after { filter: invert(1) hue-rotate
 
 /* form: the toolbar is the title bar, the fields lie on a white sheet */
 .mac [class*="ToolbarContainer"] { background: var(--bar) !important; }
-.mac [class*="ControlPaneContainer"] { background: var(--bg) !important; }
+.mac [class*="ControlPaneContainer"]:not(:has(> .sec-h)) { background: var(--bg) !important; }
 .mac [class*="StyledAuthenticationPage"] { background: transparent !important; }
 .mac [class*="StyledAuthenticationPage"] > * { filter: drop-shadow(0 1px 8px rgba(255, 255, 255, .5)); }
 .mac .st-tile { padding: 12px 14px; border-radius: 10px; background: var(--soft); }
