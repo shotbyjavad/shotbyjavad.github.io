@@ -49,10 +49,11 @@ collections:
       - {"label": "Cities", "field": "category", "pattern": "^city$"}
       - {"label": "Nature", "field": "category", "pattern": "^nature$"}
       - {"label": "Night Sky", "field": "category", "pattern": "^night-sky$"}
+      - {label: "Drafts", field: draft, pattern: true}
       - {label: "Hidden photos", field: hidden, pattern: true}
       - {label: "Featured photos", field: featured, pattern: true}
     fields:
-      # The order matters: admin/index.html puts a folding section heading above image, description, featured, telegram, show_location and camera_info.
+      # The order matters: admin/index.html puts a folding section heading above image, description, draft, telegram, show_location and camera_info.
       - {label: "Image", name: image, widget: image, choose_url: false, hint: "Drop the original file anywhere on this page, or pick one. The site makes the small versions itself."}
       - {label: "Title", name: title, widget: string}
       - {label: "Category", name: category, widget: relation, collection: categories, search_fields: [title], value_field: "{{slug}}", display_fields: [title]}
@@ -63,9 +64,10 @@ collections:
       - {label: "Date", name: date, widget: datetime, format: "YYYY-MM-DD HH:mm:ss", date_format: "YYYY-MM-DD", time_format: "HH:mm", required: false, hint: "Empty = the date stored in the photo."}
       - {label: "Tags", name: tags, widget: list, required: false, hint: "Separate them with commas: mosque, night, travel"}
       # --- Publishing
+      - {label: "Draft", name: draft, widget: boolean, required: false, default: false, hint: "Not finished: Publish only saves it, nothing goes to the site, Telegram or Metricool. When it is ready, turn this off and Publish again."}
       - {label: "Featured", name: featured, widget: boolean, required: false, default: false, hint: "Show at the top of the home page."}
       - {label: "Hidden", name: hidden, widget: boolean, required: false, default: false, hint: "The page exists but is not listed and not searchable."}
-      - {label: "Publish on", name: publish_at, widget: datetime, format: "YYYY-MM-DDTHH:mm:ssZ", date_format: "YYYY-MM-DD", time_format: "HH:mm", default: "", required: false, hint: "Empty = right away. A later time: Publish as usual, the photo then comes on the site by itself, up to about two hours after that time. Telegram and Metricool wait too."}
+      - {label: "Publish on", name: publish_at, widget: datetime, format: "YYYY-MM-DDTHH:mm:ssZ", date_format: "YYYY-MM-DD", time_format: "HH:mm", default: "", required: false, hint: "Empty = right away. A later time: Publish as usual, the photo then comes on the site by itself, usually a few hours after that time (GitHub is not punctual). Telegram and Metricool wait too."}
       - {label: "Post to Telegram", name: telegram, widget: boolean, required: false, default: false, hint: "Posted once, a minute or two after Save. Unticking later does not delete the post."}
       - {label: "Website link in the Telegram post", name: telegram_link, widget: boolean, required: false, default: true}
       - {label: "Post to Metricool", name: metricool, widget: boolean, required: false, default: false, hint: "Metricool picks it up by itself and posts it at the times of your autolist. Not at once."}

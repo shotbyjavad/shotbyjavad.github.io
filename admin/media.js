@@ -158,7 +158,7 @@
         stem: stem, path: PHOTOS + '/' + f.path, image: base(yget(t, 'image')), category: yget(t, 'category'), title: yget(t, 'title') || stem, alt: yget(t, 'alt'),
         location: yget(t, 'location'), slug: slugify(yget(t, 'slug') || stem), date: !!yget(t, 'date'), camera: /^camera_info:\s*\n\s+\S/m.test(t),
         when: /^\d{4}-\d\d/.test(yget(t, 'date')) ? yget(t, 'date').slice(0, 10) : '', cam: ymap(t, 'camera_info').camera || '', tags: ylist(t, 'tags'), links: ymap(t, 'links'),
-        featured: yget(t, 'featured') === 'true', hidden: yget(t, 'hidden') === 'true', publish: yget(t, 'publish_at'), telegram: yget(t, 'telegram') === 'true', metricool: yget(t, 'metricool') === 'true', description: yget(t, 'description')
+        featured: yget(t, 'featured') === 'true', hidden: yget(t, 'hidden') === 'true', draft: yget(t, 'draft') === 'true', publish: yget(t, 'publish_at'), telegram: yget(t, 'telegram') === 'true', metricool: yget(t, 'metricool') === 'true', description: yget(t, 'description')
       };
     }));
   }

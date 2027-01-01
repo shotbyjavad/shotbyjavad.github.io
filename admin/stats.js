@@ -70,7 +70,7 @@
     const head = await S.headSha();
     const r = await Promise.all([S.categoryTitles(head), S.fileText(head, 'content/telegram-posted.json'), S.fileText(head, 'content/settings.yml'), fetch('stats.json', { cache: 'no-store' }).then((x) => x.json()).catch(() => ({})), S.load()]);
     const posted = JSON.parse(r[1] || '{}'), channel = (S.ymap(r[2] || '', 'social').telegram || '').replace(/^.*\//, '').replace(/^@/, '');
-    return S.photos.map((p) => {
+    return S.photos.filter((p) => !p.draft).map((p) => {
       const x = r[3][p.slug] || {}, links = Object.assign({}, p.links), t = posted[p.slug];
       if (t && !links.telegram) links.telegram = channel ? 'https://t.me/' + channel + '/' + t.message_id : 'yes';
       return Object.assign({}, x, p, { links: links, taken: p.when || x.taken || '', added: x.added || '', camera: camera(p.cam || x.camera || ''), cat: r[0][p.category] || p.category || 'No category' });

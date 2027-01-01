@@ -1,9 +1,10 @@
-// Whole pages of our own inside the admin: Scheduled (scheduled.js), Visits and Photo statistics (stats.js) and Storage (storage.js).
+// Whole pages of our own inside the admin: Drafts and Scheduled (scheduled.js), Visits and Photo statistics (stats.js) and Storage (storage.js).
 // The address is #/collections/photos?page=<id>, so Decap stays on its photo list (hidden by the class "own"), and the back
 // button and a reload work. Every page is a function in Studio.pages: async (box, tools) => void.
 (function () {
   const S = window.Studio, el = S.el, HOME = '#/collections/photos';
   const MENU = [
+    ['Drafts', [['drafts', 'Overview']]],
     ['Scheduled', [['scheduled', 'Overview']]],
     ['Visits', [['visits', 'Overview'], ['visits.photos', 'Viewed photos'], ['visits.month', 'Photo of the month'], ['visits.people', 'Visitors']]],
     ['Photo statistics', [['photos', 'Overview'], ['photos.time', 'Over time'], ['photos.subjects', 'Subjects and places'], ['photos.camera', 'Camera'], ['photos.shared', 'On other sites'], ['photos.missing', 'To complete']]],
